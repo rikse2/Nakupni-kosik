@@ -186,7 +186,7 @@ nav button span{max-width:100%;text-align:center;line-height:1.05}@media(max-wid
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214084159';
+const VER='20261214084330';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -329,8 +329,8 @@ const UN=['ks','g','kg','ml','l','bal'];let QE=null,QM='q';
 const pq=q=>{const m=String(q||'').trim().replace(',','.').match(/^(\d+(?:\.\d+)?)\s*(.*)$/);return m?{n:+m[1],u:UN.includes(m[2])?m[2]:(m[2]?m[2]:'ks')}:{n:0,u:'ks'}};
 const fq=(n,u)=>n>0?String(n).replace('.',',')+' '+u:'';
 function qed(x){const q=pq(x.qty);return `<div class="qed" data-qe="${x.id}"><button class="qb" data-qm="-" aria-label="Méně">−</button><input id="qn" inputmode="decimal" value="${q.n?String(q.n).replace('.',','):''}" placeholder="0" aria-label="Množství"><button class="qb" data-qm="+" aria-label="Více">+</button><span></span><button class="qb ok" data-qs="1" aria-label="Uložit">✓</button><div class="units">${UN.map(u=>`<button data-qu="${u}" class="${u==q.u?'on':''}">${u}</button>`).join('')}</div></div>`}
-function ied(x){const cs=secOf(x.name,x.cat,x.sec);return `<div class="ied" data-ie="${x.id}"><label>Název</label><input id="ien" value="${esc(x.name)}" maxlength="100" enterkeyhint="done"><label>Oddělení</label><select id="qsec">${CATS.map(k=>`<optgroup label="${k.l}">${SX(k.c).map(o=>`<option value="${o.s}"${o.s==cs?' selected':''}>${o.l}</option>`).join('')}</optgroup>`).join('')}</select><div class="ieb"><button class="sbtn lnk2" data-iec="1">Zrušit</button><button class="sbtn" data-ies="1">✓ Uložit</button></div></div>`}
-async function saveEdit(id){const x=I.find(i=>i.id==id);if(!x)return;const nm=$('#ien').value.trim(),sc=$('#qsec').value,c=SC[sc];QE=null;if(!nm){render();return}
+function ied(x){const cs=secOf(x.name,x.cat,x.sec);return `<div class="ied" data-ie="${x.id}"><label>Název</label><input id="ien" value="${esc(x.name)}" maxlength="100" enterkeyhint="done"><div class="ieb"><button class="sbtn lnk2" data-iec="1">Zrušit</button><button class="sbtn" data-ies="1">✓ Uložit</button></div></div>`}
+async function saveEdit(id){const x=I.find(i=>i.id==id);if(!x)return;const nm=$('#ien').value.trim(),sc=x.sec,c=x.cat;QE=null;if(!nm){render();return}
  const o={};if(nm!=x.name)o.name=nm;if(c&&(sc!=x.sec||c!=x.cat)){o.cat=c;o.sec=sc}if(!Object.keys(o).length){render();return}
  Object.assign(x,o);render();toastOk(o.sec?'Uloženo, oddělení: '+SECS.find(z=>z.s==sc).l:'Uloženo');const{error}=await sb.from('shop_items').update(o).eq('id',id);fail(error);
  if(o.sec){const k=norm(x.name),h=H[k]||{key:k,n:1,name:x.name,last_at:new Date().toISOString()};h.cat=c;h.sec=sc;H[k]=h;sb.from('shop_history').upsert({user_id:me.id,key:k,name:x.name,cat:c,sec:sc,n:h.n,last_at:h.last_at}).then(()=>{})}}
