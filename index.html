@@ -142,6 +142,7 @@ nav button.on{background:#fff;color:var(--pri)}
 .qed .units{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.qed .units button{width:100%;padding:0;height:28px!important}
 input,select,textarea{font-size:16px!important}.qed input{font-size:16px!important}
 #lsel{display:block;width:100%;margin:2px 0 0;height:36px;padding:0 28px 0 8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23777' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--tx);font-family:inherit;font-weight:800;font-size:17px!important;-webkit-appearance:none;appearance:none;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#nm::placeholder{font-size:clamp(8.5px,calc((100vw - 156px) / 20),13px)}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
@@ -153,7 +154,7 @@ input,select,textarea{font-size:16px!important}.qed input{font-size:16px!importa
  <div class="card" id="lcard"></div>
  <div class="card">
   <form id="f" autocomplete="off">
-   <div class="addrow"><input id="nm" placeholder="Co koupit…" list="sug" enterkeyhint="done" aria-label="Položka"><input id="qt" placeholder="Kolik" aria-label="Množství"></div>
+   <div class="addrow"><input id="nm" placeholder="Co koupit (pokud produkt není v seznamu)" list="sug" enterkeyhint="done" aria-label="Položka"><input id="qt" placeholder="Kolik" aria-label="Množství"></div>
    <datalist id="sug"></datalist>
    <div class="cats" id="cats"></div>
    <select id="sec" aria-label="Oddělení"></select>
@@ -172,7 +173,7 @@ input,select,textarea{font-size:16px!important}.qed input{font-size:16px!importa
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='202612140806';
+const VER='20261214080750';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
