@@ -211,6 +211,8 @@ html.sb .it{border-color:oklch(0.95 0.005 150)}html.sb[data-theme=dark] .it{bord
 html.sb header,html.sb nav{box-shadow:0 0 0 1px var(--bd)}
 html.mw header{background:linear-gradient(135deg,var(--pri),oklch(0.6 0.12 165));color:#fff;box-shadow:0 6px 18px -12px oklch(0.4 0.1 152/60%)}html.mw header button{background:oklch(1 0 0/18%)!important;color:#fff!important;border:1px solid oklch(1 0 0/25%)!important}
 html.mw header{background:linear-gradient(135deg,oklch(0.5 0.13 152),oklch(0.52 0.12 165))}html.mw header .who{opacity:1;color:#fff;font-weight:700!important;font-size:13px}html.mw header .ttl{color:#fff}html.mw header button{background:oklch(1 0 0/16%)!important;border-color:oklch(1 0 0/30%)!important}
+html.mw header{background:#2f7a3e!important;background-image:none!important}
+#qov{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:oklch(0.15 0.02 150/60%)}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span id="who" class="who"></span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
@@ -241,7 +243,7 @@ html.mw header{background:linear-gradient(135deg,oklch(0.5 0.13 152),oklch(0.52 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214091019';
+const VER='20261214091114';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
