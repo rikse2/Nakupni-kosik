@@ -213,6 +213,12 @@ html.mw header{background:linear-gradient(135deg,var(--pri),oklch(0.6 0.12 165))
 html.mw header{background:linear-gradient(135deg,oklch(0.5 0.13 152),oklch(0.52 0.12 165))}html.mw header .who{opacity:1;color:#fff;font-weight:700!important;font-size:13px}html.mw header .ttl{color:#fff}html.mw header button{background:oklch(1 0 0/16%)!important;border-color:oklch(1 0 0/30%)!important}
 html.mw header{background:#2f7a3e!important;background-image:none!important}
 #qov{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:oklch(0.15 0.02 150/60%)}
+html.m #f .cats{gap:8px;margin-top:10px}html.m #f .cats button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:64px;padding:4px 2px;border-radius:16px!important;border-width:1.5px!important;font-size:14px;font-weight:700!important;box-shadow:0 2px 8px -4px oklch(0 0 0/18%)}
+html.m #f .cats button .ci{font-size:28px;line-height:1}html.m #f .cats button .cl{line-height:1.1}
+html.m #f .cats button[data-c=potraviny]:not(.on){background:var(--foodb);border-color:color-mix(in oklch,var(--food) 35%,var(--bd))!important;color:var(--tx)}
+html.m #f .cats button[data-c=drogerie]:not(.on){background:var(--drogb);border-color:color-mix(in oklch,var(--drog) 35%,var(--bd))!important;color:var(--tx)}
+html.m #f .cats button[data-c=ostatni]:not(.on){background:var(--othb);border-color:color-mix(in oklch,var(--oth) 35%,var(--bd))!important;color:var(--tx)}
+html.m #f .cats button.on{transform:translateY(-1px);box-shadow:0 6px 14px -6px oklch(0 0 0/40%)}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span id="who" class="who"></span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
@@ -243,7 +249,7 @@ html.mw header{background:#2f7a3e!important;background-image:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214102459';
+const VER='20261214102836';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -430,7 +436,7 @@ function render(){
  const extra=Object.values(H).filter(v=>v.cat==cat&&secOf(v.name,cat,v.sec)==CS.s&&!PS[v.key]).map(v=>v.name);
  $('#catl').innerHTML=`<button class="ctog" id="ctog"><span>📋 Nabídka: ${CATS.find(x=>x.c==cat).l.replace(/^\S+ /,'')}</span><span>${copen?'▲':'▼'}</span></button>`+(copen?`<div class="lists g-${cat}">${SX(cat).map(x=>`<button data-cs="${x.s}" class="${x.s==CS.s?'on':''}">${x.l}</button>`).join('')}</div><div class="cbox g-${cat}"><div class="sgh"><span>${CS.l}</span></div><div class="chips">${[...CS.p,...extra].map(n=>{const o=onl.has(norm(n)),cu=!PS[norm(n)];return `<button class="chip${o?' in':''}${cu?' cu':''}" data-p="${esc(n)}">${esc(n)}</button>`}).join('')||'<span class="mut">Zatím prázdné. Sem se přidá všechno, co do tohoto oddělení zařadíš.</span>'}</div></div><div class="mut" style="margin-top:8px">Klepnutím přidáš na seznam, dalším klepnutím zase odebereš.${extra.length?' Vlastní položky (s tečkou) odebereš z nabídky podržením.':''}</div>`:'');
  {const o=$('#catl .lists button.on');if(o){const L=o.parentNode;L.scrollLeft=o.offsetLeft-L.offsetLeft-(L.clientWidth-o.offsetWidth)/2}}
- $('#cats').innerHTML=CATS.map(x=>`<button type="button" data-c="${x.c}" class="${x.c==cat?'on':''}">${x.l}</button>`).join('');
+ $('#cats').innerHTML=CATS.map(x=>`<button type="button" data-c="${x.c}" class="${x.c==cat?'on':''}"><span class="ci">${x.l.split(' ')[0]}</span><span class="cl">${x.l.replace(/^\S+ /,'')}</span></button>`).join('');
  const cnt=c=>IL().filter(i=>!i.done&&(c=='vse'||i.cat==c)).length;
  $('#flt').innerHTML=[{c:'vse',l:'Vše'},...CATS].map(x=>`<button data-c="${x.c}" class="${x.c==flt?'on':''}">${x.l.replace(/^\S+ /,'')} (${cnt(x.c)})</button>`).join('');
  const vis=IL().filter(i=>flt=='vse'||i.cat==flt),todo=vis.filter(i=>!i.done),done=vis.filter(i=>i.done).sort((a,b)=>ts(b.done_at)-ts(a.done_at));
