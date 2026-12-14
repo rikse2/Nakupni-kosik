@@ -72,6 +72,20 @@ body.shopping{overflow:hidden}
 .sit .box{width:36px;height:36px;font-size:22px}.sit.done{opacity:.55}.sit.done .nm{text-decoration:line-through;font-weight:600}.sit.done .box{background:var(--ok);border-color:var(--ok)}
 .sft{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}.sft .btn{max-width:640px;display:block;margin:0 auto}
 @media(min-width:700px){.shd{max-width:640px;margin:0 auto;border-radius:0 0 20px 20px}.sbar{max-width:640px;margin:0 auto}}
+/* kompaktní vzhled */
+body{font-size:16px}header{padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));font-size:17px}header button{min-width:38px;padding:6px 9px;font-size:14px}
+main{padding:10px 12px}.card{padding:12px;margin-bottom:10px;border-radius:16px}h2{font-size:20px}h3{font-size:16px}
+input{height:46px;font-size:17px;padding:8px 10px;border-radius:12px}select{height:42px;font-size:15px;margin-top:8px;border-radius:12px}
+.addrow{grid-template-columns:1fr 4.5rem;gap:6px}.cats{gap:6px;margin-top:8px}.cats button,.flt button{font-size:14px;padding:7px 2px;border-radius:12px}
+.btn{font-size:17px;padding:11px;margin-top:8px;border-radius:12px}.btn.sec,.btn.lnk{font-size:15px;padding:8px}
+.flt{gap:5px;margin-bottom:10px}.flt button{font-size:13px;padding:6px 2px}
+.psep{font-size:12px;margin:10px 0 4px}.ssep{font-size:13px;margin-top:6px}
+.it{gap:8px;padding:2px 0}.ck{gap:10px;padding:6px 0}.box{width:26px;height:26px;border-radius:8px;font-size:16px}
+.x{width:34px;height:32px;font-size:16px;border-radius:9px}.it .q{font-size:14px;min-height:32px;padding:2px 8px}
+.chips{gap:5px}.chip{font-size:14px;padding:4px 10px}
+.ctog{font-size:16px}#catl .lists{flex-wrap:wrap;overflow:visible;gap:5px;padding:10px 0 4px}#catl .lists button{font-size:13px;padding:5px 9px;border-radius:10px}
+.sbtn{font-size:15px;height:38px;padding:0 12px;border-radius:10px}.sbtn.st{width:44px;font-size:20px}.qed input{height:40px}.units button{height:34px;font-size:14px}
+.hrow{padding:7px 0}.lrow{gap:6px}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
