@@ -127,6 +127,10 @@ nav button.on{background:#fff;color:var(--pri)}
 :root[data-theme=dark] #catl{--cb:oklch(0.3 0.04 300)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #catl{--cb:oklch(0.3 0.04 300)}}
 #catl .lists,#catl .lists.g-drogerie,#catl .lists.g-ostatni,#catl .cbox,#catl .cbox.g-drogerie,#catl .cbox.g-ostatni{--c:inherit;--cb:inherit}
 #catl .chip.in{background:var(--cb);border-color:var(--c)}#catl .chip.in::before{color:var(--c)}#catl .chip::before{color:var(--c)}
+/* režim obchodu – malinová */
+:root{--shop:oklch(0.52 0.19 355);--shop2:oklch(0.6 0.2 15)}
+#shopgo{background:linear-gradient(135deg,var(--shop),var(--shop2));box-shadow:0 4px 14px -4px oklch(0.52 0.19 355/55%);font-size:17px;padding:11px;letter-spacing:.01em}
+#shop .shd{background:linear-gradient(135deg,var(--shop),var(--shop2))}#shop .sbar i{background:var(--shop)}#shop #sfin{background:var(--shop)}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
