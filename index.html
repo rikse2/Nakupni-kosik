@@ -278,8 +278,8 @@ html[data-fs="s"] #shop{zoom:1.111111}html[data-fs="m"] #shop{zoom:.892857}html[
 <div id="qov" class="hide"></div><nav id="nav" class="hide"><button data-tab="kosik">🛒<span>Košík</span></button><button data-tab="seznamy">📚<span>Nákupní košíky</span></button><button data-tab="sortiment">🗃️<span>Sortiment</span></button><button data-tab="historie">🕘<span>Historie nákupů</span></button></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-/* po >10 min nečinnosti (i při zavřené aplikaci) se přihlášení zahodí ještě před startem */
-let IDLEOUT=false;try{const la=+(localStorage.getItem('kosik-la')||0);if(la&&localStorage.getItem('kosik-shop')!='1'&&Date.now()-la>10*60e3&&Object.keys(localStorage).some(k=>k.startsWith('sb-'))){Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k));localStorage.removeItem('kosik-la');IDLEOUT=true}}catch(e){}
+/* po >60 min nečinnosti (i při zavřené aplikaci) se přihlášení zahodí ještě před startem */
+let IDLEOUT=false;try{const la=+(localStorage.getItem('kosik-la')||0);if(la&&localStorage.getItem('kosik-shop')!='1'&&Date.now()-la>60*60e3&&Object.keys(localStorage).some(k=>k.startsWith('sb-'))){Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k));localStorage.removeItem('kosik-la');IDLEOUT=true}}catch(e){}
 /* offline: zápisy bez signálu se uloží do fronty a odešlou se, až bude síť */
 const QK='kosik-q',QQ=()=>{try{return JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){return[]}},QS=q=>{try{localStorage.setItem(QK,JSON.stringify(q))}catch(e){}offUI()};
 const RF=window.fetch.bind(window);
@@ -295,7 +295,7 @@ let QF=null;function flushQ(){return QF||(QF=(async()=>{let n=0;try{while(naviga
 function offUI(){const b=document.getElementById('offb');if(!b)return;const n=QQ().filter(x=>me&&x.uid==me.id).length,off=!navigator.onLine;b.classList.toggle('hide',!off&&!n);b.textContent=off?'📴 Offline':'⏳ '+n;b.title=n?'Neodeslané změny: '+n:''}
 addEventListener('online',()=>{offUI();flushQ()});addEventListener('offline',offUI);setInterval(()=>{if(QQ().length)flushQ()},30000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-const VER='20261214154659';
+const VER='20261214160227';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -651,10 +651,10 @@ $("#his").onclick=()=>go("historie");
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 $('#fsb').onclick=()=>{const c=localStorage.getItem('kosik-fs')||'m';setFS(c=='s'?'m':c=='m'?'l':'s')};const thmBtn=()=>{$('#thm').textContent=isDark()?'☀️':'🌙'};thmBtn();
 $('#thm').onclick=()=>{const n=isDark()?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}thmBtn()};
-/* automatické odhlášení po 10 min nečinnosti (v režimu obchodu ne) */
-const IDLE=10*60e3;let LA=+(localStorage.getItem('kosik-la')||0),LAW=0;
+/* automatické odhlášení po 60 min nečinnosti (v režimu obchodu ne) */
+const IDLE=60*60e3;let LA=+(localStorage.getItem('kosik-la')||0),LAW=0;
 function touch(){LA=Date.now();if(LA-LAW>5000){LAW=LA;try{localStorage.setItem('kosik-la',LA)}catch(e){}}}
-const idleMsg='Po 10 minutách nečinnosti tě aplikace odhlásila.';
+const idleMsg='Po hodině nečinnosti tě aplikace odhlásila.';
 function idleChk(){if(!me)return;if(SHOP){touch();return}const l=Math.max(LA,+(localStorage.getItem('kosik-la')||0));if(l&&Date.now()-l>IDLE)logout(idleMsg)}
 ['pointerdown','keydown','touchstart','wheel'].forEach(e=>addEventListener(e,touch,{passive:true,capture:true}));
 setInterval(idleChk,15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')idleChk();else if(me){try{localStorage.setItem('kosik-la',LA)}catch(e){}}});
