@@ -90,7 +90,7 @@ input{height:46px;font-size:17px;padding:8px 10px;border-radius:12px}select{heig
 body{font-size:14px}header{padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top));font-size:15px}header button{min-width:32px;padding:4px 7px;font-size:13px;border-radius:8px}
 main{padding:8px 10px}.card{padding:10px;margin-bottom:8px;border-radius:14px}h2{font-size:17px}h3{font-size:15px}label{margin:8px 0 3px}
 input{height:38px;font-size:15px;padding:6px 9px;border-radius:10px}select{height:36px;font-size:14px;margin-top:6px;border-radius:10px;padding:0 8px}
-.addrow{grid-template-columns:1fr 4rem auto;gap:5px}.cats{gap:5px;margin-top:6px}.cats button{font-size:13px;padding:5px 2px;border-radius:10px}
+.addrow{grid-template-columns:1fr 4rem;gap:5px}.cats{gap:5px;margin-top:6px}.cats button{font-size:13px;padding:5px 2px;border-radius:10px}
 .btn{font-size:15px;padding:8px;margin-top:6px;border-radius:10px}.btn.sec,.btn.lnk{font-size:14px;padding:6px}
 .flt{gap:4px;margin-bottom:8px}.flt button{font-size:12px;padding:5px 1px;border-radius:10px}
 .psep{font-size:11px;margin:8px 0 2px;border-left-width:3px}.ssep{font-size:12px;margin-top:4px}
@@ -109,7 +109,7 @@ nav button.on{background:#fff;color:var(--pri)}
 .off{bottom:calc(80px + env(safe-area-inset-bottom))!important}
 .bio{flex:0 0 auto;display:inline-block;font-size:11px;font-weight:800;color:#fff;background:oklch(0.55 0.13 145);border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:middle;letter-spacing:.03em}.it.done .bio,.sit.done .bio{opacity:.6}
 .biot{font:inherit;font-size:13px;font-weight:800;padding:0 9px;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--mut);white-space:nowrap}.biot.on{border-color:oklch(0.55 0.13 145);background:oklch(0.55 0.13 145);color:#fff}.biot.wide{height:32px}
-.ck .nm{flex:0 1 auto}
+.tg{flex:0 0 auto;font:inherit;font-size:11px;font-weight:800;letter-spacing:.03em;min-height:26px;padding:0 6px;border:2px dashed var(--bd);border-radius:7px;background:none;color:var(--mut);opacity:.7;cursor:pointer}.tg.on{border:2px solid oklch(0.55 0.13 145);background:oklch(0.55 0.13 145);color:#fff;opacity:1}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
@@ -121,7 +121,7 @@ nav button.on{background:#fff;color:var(--pri)}
  <div class="card" id="lcard"></div>
  <div class="card">
   <form id="f" autocomplete="off">
-   <div class="addrow"><input id="nm" placeholder="Co koupit…" list="sug" enterkeyhint="done" aria-label="Položka"><input id="qt" placeholder="Kolik" aria-label="Množství"><button type="button" id="fbio" class="biot" aria-pressed="false" title="BIO">🌱 BIO</button></div>
+   <div class="addrow"><input id="nm" placeholder="Co koupit…" list="sug" enterkeyhint="done" aria-label="Položka"><input id="qt" placeholder="Kolik" aria-label="Množství"></div>
    <datalist id="sug"></datalist>
    <div class="cats" id="cats"></div>
    <select id="sec" aria-label="Oddělení"></select>
@@ -277,10 +277,10 @@ const pq=q=>{const m=String(q||'').trim().replace(',','.').match(/^(\d+(?:\.\d+)
 const fq=(n,u)=>n>0?String(n).replace('.',',')+' '+u:'';
 function qed(x){const q=pq(x.qty);return `<div class="qed" data-qe="${x.id}"><div class="lrow"><button class="sbtn st" data-qm="-">−</button><input id="qn" inputmode="decimal" value="${q.n?String(q.n).replace('.',','):''}" placeholder="0" aria-label="Množství"><button class="sbtn st" data-qm="+">+</button></div>
  <div class="units">${UN.map(u=>`<button data-qu="${u}" class="${u==q.u?'on':''}">${u}</button>`).join('')}</div>
- <button class="biot wide${(x.tags||[]).includes('bio')?' on':''}" data-qb="1">🌱 BIO</button>
- <div class="lrow"><button class="sbtn" data-qs="1" style="flex:1">Uložit</button><button class="sbtn lnk2" data-qc="1">Bez množství</button></div></div>`}
-function row(x){return `<div class="it${x.done?' done':''}"><button class="ck" data-t="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}</span>${(x.tags||[]).includes('bio')?'<span class="bio">BIO</span>':''}</button><button class="q${x.qty?'':' q0'}" data-q="${x.id}" aria-label="Množství">${x.qty?esc(x.qty):'+ kolik'}</button><button class="x" data-d="${x.id}" aria-label="Smazat">×</button></div>${QE==x.id?qed(x):''}`}
-async function setQty(id,q,bio){const x=I.find(i=>i.id==id);QE=null;if(!x){render();return}x.qty=q;const t=(x.tags||[]).filter(v=>v!='bio');if(bio)t.push('bio');x.tags=t;render();const{error}=await sb.from('shop_items').update({qty:q,tags:t}).eq('id',id);fail(error)}
+  <div class="lrow"><button class="sbtn" data-qs="1" style="flex:1">Uložit</button><button class="sbtn lnk2" data-qc="1">Bez množství</button></div></div>`}
+function row(x){return `<div class="it${x.done?' done':''}"><button class="ck" data-t="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}</span></button>${x.cat=='potraviny'?`<button class="tg${(x.tags||[]).includes('bio')?' on':''}" data-bio="${x.id}" aria-label="BIO" aria-pressed="${(x.tags||[]).includes('bio')}">BIO</button>`:''}<button class="q${x.qty?'':' q0'}" data-q="${x.id}" aria-label="Množství">${x.qty?esc(x.qty):'+ kolik'}</button><button class="x" data-d="${x.id}" aria-label="Smazat">×</button></div>${QE==x.id?qed(x):''}`}
+async function setQty(id,q){const x=I.find(i=>i.id==id);QE=null;if(!x){render();return}x.qty=q;render();const{error}=await sb.from('shop_items').update({qty:q}).eq('id',id);fail(error)}
+async function togBio(id){const x=I.find(i=>i.id==id);if(!x)return;const t=(x.tags||[]).filter(v=>v!='bio');if(!(x.tags||[]).includes('bio'))t.push('bio');x.tags=t;render();const{error}=await sb.from('shop_items').update({tags:t}).eq('id',id);fail(error)}
 function render(){
  if(SHOP)renderShop();
  {const C=CL(),O=L.filter(l=>l.id!=cur),nn=id=>I.filter(i=>i.list_id==id&&!i.done).length;
@@ -317,8 +317,7 @@ function render(){
  $('#chips').innerHTML=F.map(v=>`<button class="chip" data-h="${esc(v.key)}">${esc(v.name)}</button>`).join('');
  $('#sug').innerHTML=Object.values(H).map(v=>`<option value="${esc(v.name)}">`).join('');
 }
-$('#fbio').onclick=()=>{FBIO=!FBIO;$('#fbio').classList.toggle('on',FBIO)};
-$('#f').onsubmit=e=>{e.preventDefault();add($('#nm').value,$('#qt').value.trim(),cat,CSEC[cat],FBIO?['bio']:[]);$('#nm').value='';$('#qt').value='';FBIO=false;$('#fbio').classList.remove('on');$('#nm').focus()};
+$('#f').onsubmit=e=>{e.preventDefault();add($('#nm').value,$('#qt').value.trim(),cat,CSEC[cat],FBIO?['bio']:[]);$('#nm').value='';$('#qt').value='';FBIO=false;$('#nm').focus()};
 $('#nm').oninput=()=>{const v=norm($('#nm').value),h=H[v];let ch=false;const c2=h?h.cat:PS[v]?SC[PS[v]]:null;if(c2&&c2!=cat){cat=c2;ch=true}
  const k=c2?secOf(v,c2,h&&h.sec):null;if(k&&k!=CSEC[cat]){CSEC[cat]=k;saveC();ch=true}if(ch)render()};
 $('#sec').onchange=e=>{CSEC[cat]=e.target.value;saveC();render()};
@@ -349,12 +348,12 @@ $('#flt').onclick=e=>{const b=e.target.closest('button');if(b){flt=b.dataset.c;i
 $('#list').onkeydown=e=>{if(e.key=='Enter'&&e.target.id=='qn'){e.preventDefault();const s=$('[data-qs]');if(s)s.click()}};
 $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id=='sv'){SV=true;render();window.scrollTo({top:0,behavior:'smooth'});const e=$('#lnm');if(e){e.focus();e.select()}return}
+ if(b.dataset.bio){togBio(b.dataset.bio);return}
  if(b.dataset.q){QE=QE==b.dataset.q?null:b.dataset.q;render();const n=$('#qn');if(n)n.focus();return}
  const E=b.closest('.qed');if(E){e.preventDefault();const id=E.dataset.qe,n=$('#qn'),cu=()=>(E.querySelector('.units .on')||{}).dataset?.qu||'ks',v=()=>parseFloat(n.value.replace(',','.'))||0;
   if(b.dataset.qm){const u=cu(),st=u=='g'||u=='ml'?50:u=='kg'||u=='l'?0.5:1;n.value=String(Math.max(0,Math.round((v()+(b.dataset.qm=='+'?st:-st))*100)/100)).replace('.',',')}
   else if(b.dataset.qu){E.querySelectorAll('.units button').forEach(x=>x.classList.toggle('on',x==b))}
-  else if(b.dataset.qb){b.classList.toggle('on')}
-  else if(b.dataset.qs)setQty(id,fq(v(),cu()),E.querySelector('[data-qb]').classList.contains('on'));else if(b.dataset.qc)setQty(id,'',E.querySelector('[data-qb]').classList.contains('on'));return}
+  else if(b.dataset.qs)setQty(id,fq(v(),cu()));else if(b.dataset.qc)setQty(id,'');return}
  if(b.dataset.t)toggle(b.dataset.t);else if(b.dataset.d)del(b.dataset.d);else if(b.id=='clr'){if(!b.dataset.s){b.dataset.s=1;b.textContent='Opravdu ukončit nákup?';return}finish()}};
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=H[b.dataset.h];if(h)add(h.name,'',h.cat,h.sec)};
 $('#out').onclick=()=>logout();
