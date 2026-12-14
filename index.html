@@ -110,6 +110,7 @@ nav button.on{background:#fff;color:var(--pri)}
 .bio{flex:0 0 auto;display:inline-block;font-size:11px;font-weight:800;color:#fff;background:oklch(0.55 0.13 145);border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:middle;letter-spacing:.03em}.it.done .bio,.sit.done .bio{opacity:.6}
 .biot{font:inherit;font-size:13px;font-weight:800;padding:0 9px;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--mut);white-space:nowrap}.biot.on{border-color:oklch(0.55 0.13 145);background:oklch(0.55 0.13 145);color:#fff}.biot.wide{height:32px}
 .tg{flex:0 0 auto;font:inherit;font-size:11px;font-weight:800;letter-spacing:.03em;min-height:26px;padding:0 6px;border:2px dashed var(--bd);border-radius:7px;background:none;color:var(--mut);opacity:.7;cursor:pointer}.tg.on{border:2px solid oklch(0.55 0.13 145);background:oklch(0.55 0.13 145);color:#fff;opacity:1}
+.ued input{text-align:left;font-weight:400}.ued label{margin-top:4px}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
@@ -183,7 +184,7 @@ let CSEC={potraviny:'pecivo',drogerie:'hygiena',ostatni:'domacnost'};try{Object.
 const saveC=()=>{try{localStorage.setItem('kosik-csec2',JSON.stringify(CSEC))}catch(e){}};
 let copen=localStorage.getItem('kosik-copen')=='1';
 const COL={potraviny:'var(--food)',drogerie:'var(--drog)',ostatni:'var(--oth)'};
-let FBIO=false,TAB=localStorage.getItem('kosik-tab')||'kosik',SHOP=localStorage.getItem('kosik-shop')=='1',WL=null,L=[],cur=localStorage.getItem('kosik-list')||'',lopen=false,SV=false,T=[],hopen=localStorage.getItem('kosik-hopen')!='0',P=null,U=[],me=null,I=[],H={},cat='potraviny',flt='vse',msg='',ok='',ch=null;
+let FBIO=false,TAB=localStorage.getItem('kosik-tab')||'kosik',SHOP=localStorage.getItem('kosik-shop')=='1',WL=null,L=[],cur=localStorage.getItem('kosik-list')||'',lopen=false,SV=false,T=[],hopen=localStorage.getItem('kosik-hopen')!='0',UE=null,P=null,U=[],me=null,I=[],H={},cat='potraviny',flt='vse',msg='',ok='',ch=null;
 const norm=s=>s.trim().toLocaleLowerCase('cs');
 const ts=x=>x?Date.parse(x):0;
 
@@ -362,7 +363,7 @@ async function fn(b){const{data,error}=await sb.functions.invoke('admin-users',{
 async function account(){const A=$('#adm');$('#app').classList.add('hide');$('#pl').classList.add('hide');$('#ph').classList.add('hide');document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('on'));A.classList.remove('hide');const isA=P&&P.role=='admin';
  if(isA){try{U=(await fn({action:'list'})).users||[]}catch(e){msg=e.message}}
  A.innerHTML=`<h2>Účet</h2><div class="card"><div class="mut">Přihlášen(a) jako</div><b>${esc(me.email)}</b><label>Nové heslo (min. 8 znaků)</label><input id="mp" type="password" autocomplete="new-password"><button class="btn" id="mps">Změnit heslo</button></div>`+
- (isA?`<h2>Účty</h2><div class="card">${U.map(u=>`<div class="it"><span style="flex:1;min-width:0"><b class="nm" style="display:block">${esc(u.full_name||u.email)}${u.role=='admin'?' · správce':''}</b><span class="mut">${esc(u.email)}</span></span>${u.id!=me.id?`<button class="x" data-ud="${u.id}" aria-label="Smazat účet">×</button>`:''}</div>`).join('')}</div>
+ (isA?`<h2>Účty</h2><div class="card">${U.map(u=>`<div class="it"><span style="flex:1;min-width:0;padding:6px 0"><b class="nm" style="display:block">${esc(u.full_name||u.email)}${u.role=='admin'?' · správce':''}${u.id==me.id?' (já)':''}</b><span class="mut">${esc(u.email)}</span></span><button class="sbtn lnk2" data-ue="${u.id}">✏️ Upravit</button></div>${UE==u.id?`<div class="qed ued"><label style="margin-top:0">Jméno</label><input id="en" value="${esc(u.full_name)}"><label>E-mail</label><input id="ee" type="email" autocapitalize="none" value="${esc(u.email)}"><label>Nové heslo <span class="mut">(nech prázdné, když ho neměníš)</span></label><input id="ep" type="text" autocomplete="off"><label><input id="er" type="checkbox" style="width:auto;height:auto"${u.role=='admin'?' checked':''}${u.id==me.id?' disabled':''}> Správce</label><div class="lrow"><button class="sbtn" id="esave" style="flex:1">Uložit</button><button class="sbtn lnk2" id="ecan">Zrušit</button>${u.id!=me.id?`<button class="x" data-ud="${u.id}" style="width:auto;padding:0 10px" aria-label="Smazat účet">Smazat</button>`:''}</div></div>`:''}`).join('')}</div>
  <div class="card"><h3>Nový účet</h3><label>Jméno</label><input id="nn"><label>E-mail</label><input id="ne" type="email" autocapitalize="none"><label>Heslo (min. 8 znaků)</label><input id="np" type="text" autocomplete="off"><label><input id="nr" type="checkbox" style="width:auto;height:auto"> Správce</label><button class="btn" id="nadd">Založit účet</button></div>`:'')+
  `<div class="err">${esc(msg)}</div><div class="ok2">${esc(ok)}</div><button class="btn lnk" id="bk">← Zpět na seznam</button>`;msg=ok='';
  $('#bk').onclick=()=>go(TAB);
@@ -370,6 +371,12 @@ async function account(){const A=$('#adm');$('#app').classList.add('hide');$('#p
  if(!isA)return;
  $('#nadd').onclick=async()=>{const e=$('#ne').value.trim(),p=$('#np').value;if(!e||p.length<8){msg='Vyplň e-mail a heslo (alespoň 8 znaků).';return account()}
   try{await fn({action:'create',email:e,password:p,full_name:$('#nn').value,role:$('#nr').checked?'admin':'user'});ok='Účet '+e+' je založený.'}catch(x){msg=x.message}account()};
+ A.querySelectorAll('[data-ue]').forEach(b=>b.onclick=()=>{UE=UE==b.dataset.ue?null:b.dataset.ue;account()});
+ if($('#ecan'))$('#ecan').onclick=()=>{UE=null;account()};
+ if($('#esave'))$('#esave').onclick=async()=>{const u=U.find(x=>x.id==UE),o={action:'update',id:UE},e=$('#ee').value.trim(),p=$('#ep').value,n=$('#en').value.trim(),r=$('#er').checked?'admin':'user';
+  if(n!=(u.full_name||''))o.full_name=n;if(e.toLowerCase()!=(u.email||'').toLowerCase())o.email=e;if(p){if(p.length<8){msg='Heslo musí mít alespoň 8 znaků.';return account()}o.password=p}if(u.id!=me.id&&r!=u.role)o.role=r;
+  if(Object.keys(o).length==2){UE=null;return account()}
+  try{await fn(o);ok='Účet '+(o.email||u.email)+' je upravený.';UE=null;if(u.id==me.id&&o.email)ok+=' Příště se přihlas novým e-mailem.'}catch(x){msg=x.message}account()};
  A.querySelectorAll('[data-ud]').forEach(b=>b.onclick=async()=>{const u=U.find(x=>x.id==b.dataset.ud);if(!b.dataset.s){b.dataset.s=1;b.textContent='?';b.style.width='auto';b.textContent='Smazat?';return}
   try{await fn({action:'delete',id:u.id});ok='Účet '+u.email+' je smazaný.'}catch(x){msg=x.message}account()});
 }
