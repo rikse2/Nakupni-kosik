@@ -122,6 +122,11 @@ nav button.on{background:#fff;color:var(--pri)}
 #catl .lists button{background:var(--cb);border-color:transparent}#catl .lists button.on{background:var(--c);border-color:var(--c);color:#fff}
 .cbox{--c:var(--food);--cb:var(--foodb);border:1px solid var(--bd);border-left:5px solid var(--c);border-radius:12px;margin-top:8px;overflow:hidden}.cbox.g-drogerie{--c:var(--drog);--cb:var(--drogb)}.cbox.g-ostatni{--c:var(--oth);--cb:var(--othb)}
 .cbox .chips{padding:8px;margin:0;background:var(--card)}.cbox .chip{background:var(--bg)}
+/* nabídka má vlastní (fialové) schéma, seznam barvy kategorií */
+#catl{--c:oklch(0.52 0.1 300);--cb:oklch(0.95 0.025 300);background:color-mix(in oklch,var(--cb) 45%,var(--card));border-color:color-mix(in oklch,var(--c) 30%,var(--bd))}
+:root[data-theme=dark] #catl{--cb:oklch(0.3 0.04 300)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #catl{--cb:oklch(0.3 0.04 300)}}
+#catl .lists,#catl .lists.g-drogerie,#catl .lists.g-ostatni,#catl .cbox,#catl .cbox.g-drogerie,#catl .cbox.g-ostatni{--c:inherit;--cb:inherit}
+#catl .chip.in{background:var(--cb);border-color:var(--c)}#catl .chip.in::before{color:var(--c)}#catl .chip::before{color:var(--c)}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
