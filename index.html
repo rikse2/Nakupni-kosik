@@ -118,6 +118,10 @@ nav button.on{background:#fff;color:var(--pri)}
 .sgrp .it{padding:0 8px}.sgrp .it:last-child{border:0}.sgrp+.qed{margin-top:-6px}
 .sgrp.big{margin:10px 0 14px;border-radius:16px}.sgrp.big .sgh{font-size:16px;padding:8px 12px}.sgrp.big .sgn{font-size:14px;padding:1px 9px}
 .sgrp.big .sit{margin:0;border:0;border-bottom:1px solid var(--bd);border-radius:0}.sgrp.big .sit:last-child{border-bottom:0}
+#catl .lists{--c:var(--food);--cb:var(--foodb)}#catl .lists.g-drogerie{--c:var(--drog);--cb:var(--drogb)}#catl .lists.g-ostatni{--c:var(--oth);--cb:var(--othb)}
+#catl .lists button{background:var(--cb);border-color:transparent}#catl .lists button.on{background:var(--c);border-color:var(--c);color:#fff}
+.cbox{--c:var(--food);--cb:var(--foodb);border:1px solid var(--bd);border-left:5px solid var(--c);border-radius:12px;margin-top:8px;overflow:hidden}.cbox.g-drogerie{--c:var(--drog);--cb:var(--drogb)}.cbox.g-ostatni{--c:var(--oth);--cb:var(--othb)}
+.cbox .chips{padding:8px;margin:0;background:var(--card)}.cbox .chip{background:var(--bg)}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
@@ -299,7 +303,7 @@ function render(){
  const sl=$('#sec');if(SC[CSEC[cat]]!=cat)CSEC[cat]=SX(cat)[0].s;const csec=CSEC[cat];sl.style.borderColor=COL[cat];sl.style.background=`var(--${cat=='potraviny'?'foodb':cat=='drogerie'?'drogb':'othb'})`;sl.innerHTML=SX(cat).map(x=>`<option value="${x.s}"${x.s==csec?' selected':''}>${x.l}</option>`).join('');
  const onl=new Set(IL().filter(i=>!i.done).map(i=>norm(i.name))),CS=SECS.find(x=>x.s==csec);
  const extra=Object.values(H).filter(v=>v.cat==cat&&secOf(v.name,cat,v.sec)==CS.s&&!PS[v.key]).map(v=>v.name);
- $('#catl').innerHTML=`<button class="ctog" id="ctog"><span>📋 Nabídka: ${CATS.find(x=>x.c==cat).l.replace(/^\S+ /,'')}</span><span>${copen?'▲':'▼'}</span></button>`+(copen?`<div class="lists">${SX(cat).map(x=>`<button data-cs="${x.s}" class="${x.s==CS.s?'on':''}">${x.l}</button>`).join('')}</div><div class="chips">${[...CS.p,...extra].map(n=>{const o=onl.has(norm(n));return `<button class="chip${o?' in':''}" data-p="${esc(n)}">${esc(n)}</button>`}).join('')||'<span class="mut">Zatím prázdné. Sem se přidá všechno, co do tohoto oddělení zařadíš.</span>'}</div><div class="mut" style="margin-top:8px">Klepnutím přidáš na seznam, dalším klepnutím zase odebereš.</div>`:'');
+ $('#catl').innerHTML=`<button class="ctog" id="ctog"><span>📋 Nabídka: ${CATS.find(x=>x.c==cat).l.replace(/^\S+ /,'')}</span><span>${copen?'▲':'▼'}</span></button>`+(copen?`<div class="lists g-${cat}">${SX(cat).map(x=>`<button data-cs="${x.s}" class="${x.s==CS.s?'on':''}">${x.l}</button>`).join('')}</div><div class="cbox g-${cat}"><div class="sgh"><span>${CS.l}</span></div><div class="chips">${[...CS.p,...extra].map(n=>{const o=onl.has(norm(n));return `<button class="chip${o?' in':''}" data-p="${esc(n)}">${esc(n)}</button>`}).join('')||'<span class="mut">Zatím prázdné. Sem se přidá všechno, co do tohoto oddělení zařadíš.</span>'}</div></div><div class="mut" style="margin-top:8px">Klepnutím přidáš na seznam, dalším klepnutím zase odebereš.</div>`:'');
  {const o=$('#catl .lists button.on');if(o){const L=o.parentNode;L.scrollLeft=o.offsetLeft-L.offsetLeft-(L.clientWidth-o.offsetWidth)/2}}
  $('#cats').innerHTML=CATS.map(x=>`<button type="button" data-c="${x.c}" class="${x.c==cat?'on':''}">${x.l}</button>`).join('');
  const cnt=c=>IL().filter(i=>!i.done&&(c=='vse'||i.cat==c)).length;
