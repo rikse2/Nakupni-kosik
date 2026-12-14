@@ -136,6 +136,8 @@ nav button.on{background:#fff;color:var(--pri)}
 .qed .qb.ok{width:34px;background:var(--pri);border-color:var(--pri);color:#fff;margin-left:auto}.qed .qb.cl{color:var(--mut,#888)}
 .qed input{width:44px!important;height:28px!important;padding:0 2px!important;font-size:14px!important;border-radius:8px!important;text-align:center}
 .qed .units{display:flex!important;gap:3px;flex-wrap:wrap}.qed .units button{height:26px!important;min-width:0;padding:0 6px;font-size:12px!important;border-width:1px!important;border-radius:7px!important}
+#qov{position:fixed;inset:0;z-index:60;background:oklch(0.15 0.02 150/55%);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}
+.qwrap{position:relative;z-index:61;background:var(--card);border-radius:10px;box-shadow:0 6px 24px -6px oklch(0 0 0/45%)}.qwrap .it{border:0}.qwrap .qed{margin:0!important;border-radius:0 0 10px 10px!important;border-width:1px 0 0!important}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
@@ -162,7 +164,7 @@ nav button.on{background:#fff;color:var(--pri)}
  <div id="pl" class="hide"></div>
  <div id="ph" class="hide"></div>
 </main>
-<nav id="nav" class="hide"><button data-tab="kosik">🛒<span>Košík</span></button><button data-tab="seznamy">📚<span>Seznamy</span></button><button data-tab="historie">🕘<span>Historie</span></button></nav>
+<div id="qov" class="hide"></div><nav id="nav" class="hide"><button data-tab="kosik">🛒<span>Košík</span></button><button data-tab="seznamy">📚<span>Seznamy</span></button><button data-tab="historie">🕘<span>Historie</span></button></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
@@ -254,7 +256,7 @@ async function delList(id){const x=L.find(l=>l.id==id);L=L.filter(l=>l.id!=id);I
 async function reuse(t){const x=await newList(DN(),true);for(const i of t.items)await add(i.name,i.qty,i.cat,i.sec,i.tags);SV=true;render();window.scrollTo({top:0,behavior:'smooth'});toastOk('Nový seznam z nákupu '+dshort(t.finished_at)+'. Rozpracovaný seznam najdeš v záložce 📚 Seznamy.')}
 async function wake(on){try{if(on&&'wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){await WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SHOP)wake(true)});
-function shopMode(on){SHOP=on;try{localStorage.setItem('kosik-shop',on?'1':'0')}catch(e){}$('#shop').classList.toggle('hide',!on);document.body.classList.toggle('shopping',on);wake(on);if(on){window.scrollTo(0,0);renderShop()}else render()}
+function shopMode(on){SHOP=on;QE=null;try{localStorage.setItem('kosik-shop',on?'1':'0')}catch(e){}$('#shop').classList.toggle('hide',!on);document.body.classList.toggle('shopping',on);wake(on);if(on){window.scrollTo(0,0);renderShop()}else render()}
 function renderShop(){const S=$('#shop');if(!S||!me)return;const A=IL(),todo=A.filter(i=>!i.done),done=A.filter(i=>i.done).sort((a,b)=>ts(b.done_at)-ts(a.done_at));
  const r=x=>`<button class="sit${x.done?' done':''}" data-st="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}${(x.tags||[]).includes('bio')?' <span class="bio">BIO</span>':''}</span>${x.qty?`<span class="q">${esc(x.qty)}</span>`:''}</button>`;
  let h='';CATS.forEach(k=>SX(k.c).forEach(x=>{const M=todo.filter(i=>i.cat==k.c&&secOf(i.name,k.c,i.sec)==x.s).sort((a,b)=>a.name.localeCompare(b.name,'cs'));if(M.length)h+=`<div class="sgrp g-${k.c} big"><div class="sgh"><span>${x.l}</span><span class="sgn">${M.length}</span></div>${M.map(r).join('')}</div>`}));
@@ -302,10 +304,12 @@ const UN=['ks','g','kg','ml','l','bal'];let QE=null;
 const pq=q=>{const m=String(q||'').trim().replace(',','.').match(/^(\d+(?:\.\d+)?)\s*(.*)$/);return m?{n:+m[1],u:UN.includes(m[2])?m[2]:(m[2]?m[2]:'ks')}:{n:0,u:'ks'}};
 const fq=(n,u)=>n>0?String(n).replace('.',',')+' '+u:'';
 function qed(x){const q=pq(x.qty);return `<div class="qed" data-qe="${x.id}"><button class="qb" data-qm="-" aria-label="Méně">−</button><input id="qn" inputmode="decimal" value="${q.n?String(q.n).replace('.',','):''}" placeholder="0" aria-label="Množství"><button class="qb" data-qm="+" aria-label="Více">+</button><div class="units">${UN.map(u=>`<button data-qu="${u}" class="${u==q.u?'on':''}">${u}</button>`).join('')}</div><button class="qb ok" data-qs="1" aria-label="Uložit">✓</button></div>`}
-function row(x){return `<div class="it${x.done?' done':''}"><button class="ck" data-t="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}</span></button>${x.cat=='potraviny'?`<button class="tg${(x.tags||[]).includes('bio')?' on':''}" data-bio="${x.id}" aria-label="BIO" aria-pressed="${(x.tags||[]).includes('bio')}">BIO</button>`:''}<button class="q${x.qty?'':' q0'}" data-q="${x.id}" aria-label="Množství">${x.qty?esc(x.qty):'+ kolik'}</button><button class="x" data-d="${x.id}" aria-label="Smazat">×</button></div>${QE==x.id?qed(x):''}`}
+function row(x){const r=row0(x);return QE==x.id?`<div class="qwrap">${r}</div>`:r}
+function row0(x){return `<div class="it${x.done?' done':''}"><button class="ck" data-t="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}</span></button>${x.cat=='potraviny'?`<button class="tg${(x.tags||[]).includes('bio')?' on':''}" data-bio="${x.id}" aria-label="BIO" aria-pressed="${(x.tags||[]).includes('bio')}">BIO</button>`:''}<button class="q${x.qty?'':' q0'}" data-q="${x.id}" aria-label="Množství">${x.qty?esc(x.qty):'+ kolik'}</button><button class="x" data-d="${x.id}" aria-label="Smazat">×</button></div>${QE==x.id?qed(x):''}`}
 async function setQty(id,q){const x=I.find(i=>i.id==id);QE=null;if(!x){render();return}x.qty=q;render();const{error}=await sb.from('shop_items').update({qty:q}).eq('id',id);fail(error)}
 async function togBio(id){const x=I.find(i=>i.id==id);if(!x)return;const t=(x.tags||[]).filter(v=>v!='bio');if(!(x.tags||[]).includes('bio'))t.push('bio');x.tags=t;render();const{error}=await sb.from('shop_items').update({tags:t}).eq('id',id);fail(error)}
 function render(){
+ const ov=$('#qov');if(ov)ov.classList.toggle('hide',!QE);
  if(SHOP)renderShop();
  {const C=CL(),O=L.filter(l=>l.id!=cur),nn=id=>I.filter(i=>i.list_id==id&&!i.done).length;
  if(!SV)SVE='';
@@ -347,7 +351,7 @@ $('#sec').onchange=e=>{CSEC[cat]=e.target.value;saveC();render()};
 $('#catl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='ctog'){copen=!copen;try{localStorage.setItem('kosik-copen',copen?'1':'0')}catch(_){}render()}
  else if(b.dataset.cs){CSEC[cat]=b.dataset.cs;saveC();render()}
  else if(b.dataset.p){const n=b.dataset.p,ex=I.find(i=>!i.done&&norm(i.name)==norm(n));if(ex)del(ex.id);else add(n,'',cat,CSEC[cat])}};
-function go(t){TAB=t;try{localStorage.setItem('kosik-tab',t)}catch(e){}$('#adm').classList.add('hide');$('#app').classList.toggle('hide',t!='kosik');$('#pl').classList.toggle('hide',t!='seznamy');$('#ph').classList.toggle('hide',t!='historie');render();window.scrollTo(0,0)}
+function go(t){TAB=t;QE=null;try{localStorage.setItem('kosik-tab',t)}catch(e){}$('#adm').classList.add('hide');$('#app').classList.toggle('hide',t!='kosik');$('#pl').classList.toggle('hide',t!='seznamy');$('#ph').classList.toggle('hide',t!='historie');render();window.scrollTo(0,0)}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.tab)};
 $('#pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id=='lnew'){go('kosik');newList()}
@@ -380,6 +384,7 @@ $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.t)toggle(b.dataset.t);else if(b.dataset.d)del(b.dataset.d);else if(b.id=='clr'){if(!b.dataset.s){b.dataset.s=1;b.textContent='Opravdu ukončit nákup?';return}finish()}};
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=H[b.dataset.h];if(h)add(h.name,'',h.cat,h.sec)};
 $('#out').onclick=()=>logout();
+$('#qov').onclick=()=>{QE=null;render()};
 // --- účet a správa účtů (jen správce) ---
 async function fn(b){const{data,error}=await sb.functions.invoke('admin-users',{body:b});if(error){let m='Chyba serveru.';try{m=(await error.context.json()).error||m}catch(e){}throw new Error(m)}return data}
 async function account(){const A=$('#adm');$('#app').classList.add('hide');$('#pl').classList.add('hide');$('#ph').classList.add('hide');document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('on'));A.classList.remove('hide');const isA=P&&P.role=='admin';
