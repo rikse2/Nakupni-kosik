@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Košík">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
 :root{--bg:oklch(0.975 0.008 95);--card:#fff;--tx:oklch(0.22 0.03 150);--mut:oklch(0.46 0.025 150);--pri:oklch(0.5 0.12 148);--ok:oklch(0.47 0.13 150);--okb:oklch(0.95 0.05 150);--bad:oklch(0.5 0.2 27);--badb:oklch(0.95 0.035 27);--bd:oklch(0.89 0.012 95);--inp:oklch(0.82 0.015 95);--food:oklch(0.55 0.14 145);--foodb:oklch(0.95 0.045 145);--drog:oklch(0.55 0.14 250);--drogb:oklch(0.945 0.03 250);--oth:oklch(0.65 0.14 70);--othb:oklch(0.955 0.05 85);--sh:0 1px 2px oklch(0.3 0.03 150/6%),0 8px 24px -12px oklch(0.3 0.03 150/18%)}
 :root{color-scheme:light}
@@ -195,6 +195,11 @@ html.m #shopgo{border-radius:16px}
 html.mw header{background:var(--card);color:var(--tx);box-shadow:0 1px 0 var(--bd),0 8px 20px -18px oklch(0 0 0/40%)}
 html.mw header button{background:var(--bg)!important;color:var(--tx)!important;border:1px solid var(--bd)!important}
 html.mw nav{background:var(--card);border-top:1px solid var(--bd)}html.mw nav button{color:var(--mut)}html.mw nav button.on{background:var(--pri);color:#fff}
+html.lt .nm,html.lt .pcn,html.lt #lsel,html.lt .chip,html.lt .units button,html.lt .it .q{font-weight:500!important}
+html.lt .cats button,html.lt .flt button,html.lt #catl .lists button,html.lt nav button span,html.lt .sbtn,html.lt .tg,html.lt label,html.lt .ued label,html.lt .who{font-weight:600!important}
+html.lt h2,html.lt h3,html.lt .sgh,html.lt .btn,html.lt .ctog,html.lt header .ttl,html.lt #shopgo,html.lt .sgn{font-weight:700!important}
+html.lt .mut{font-weight:400}
+html.lt .cats button.on,html.lt .flt button.on,html.lt #catl .lists button.on,html.lt .chip.in{font-weight:700!important}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span id="who" class="who"></span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
