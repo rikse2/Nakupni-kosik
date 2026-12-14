@@ -200,6 +200,15 @@ html.lt .cats button,html.lt .flt button,html.lt #catl .lists button,html.lt nav
 html.lt h2,html.lt h3,html.lt .sgh,html.lt .btn,html.lt .ctog,html.lt header .ttl,html.lt #shopgo,html.lt .sgn{font-weight:700!important}
 html.lt .mut{font-weight:400}
 html.lt .cats button.on,html.lt .flt button.on,html.lt #catl .lists button.on,html.lt .chip.in{font-weight:700!important}
+html.sb{--bd:oklch(0.94 0.006 150);--inp:oklch(0.86 0.01 150)}html.sb[data-theme=dark]{--bd:oklch(1 0 0/6%)}
+html.sb .card,html.sb #catl{border-color:transparent;box-shadow:0 1px 2px oklch(0.25 0.02 150/4%),0 8px 24px -16px oklch(0.25 0.03 150/18%)}
+html.sb input,html.sb select,html.sb #lsel{border-color:var(--bd)!important}
+html.sb .sgrp{border-color:var(--bd);border-left-width:3px}html.sb .cbox{border-color:var(--bd)}
+html.sb .cats button:not(.on),html.sb .flt button:not(.on),html.sb #catl .lists button:not(.on),html.sb .chip:not(.in),html.sb .units button:not(.on),html.sb .sbtn.lnk2,html.sb .it .q.q0{border-color:var(--bd)!important}
+html.sb .tg:not(.on){border-color:var(--inp)!important}
+html.sb .box{border-width:1.5px;border-color:var(--inp)}
+html.sb .it{border-color:oklch(0.95 0.005 150)}html.sb[data-theme=dark] .it{border-color:oklch(1 0 0/5%)}
+html.sb header,html.sb nav{box-shadow:0 0 0 1px var(--bd)}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span id="who" class="who"></span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
