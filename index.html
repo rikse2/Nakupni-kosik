@@ -111,6 +111,13 @@ nav button.on{background:#fff;color:var(--pri)}
 .biot{font:inherit;font-size:13px;font-weight:800;padding:0 9px;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--mut);white-space:nowrap}.biot.on{border-color:oklch(0.55 0.13 145);background:oklch(0.55 0.13 145);color:#fff}.biot.wide{height:32px}
 .tg{flex:0 0 auto;font:inherit;font-size:11px;font-weight:800;letter-spacing:.03em;min-height:26px;padding:0 6px;border:2px dashed var(--bd);border-radius:7px;background:none;color:var(--mut);opacity:.7;cursor:pointer}.tg.on{border:2px solid oklch(0.55 0.13 145);background:oklch(0.55 0.13 145);color:#fff;opacity:1}
 .ued input{text-align:left;font-weight:400}.ued label{margin-top:4px}
+.sgrp{--c:var(--food);--cb:var(--foodb);border:1px solid var(--bd);border-left:5px solid var(--c);border-radius:12px;margin:8px 0 10px;overflow:hidden;background:var(--card)}
+.sgrp.g-drogerie{--c:var(--drog);--cb:var(--drogb)}.sgrp.g-ostatni{--c:var(--oth);--cb:var(--othb)}
+.sgh{display:flex;justify-content:space-between;align-items:center;background:var(--cb);padding:5px 10px;font-size:13px;font-weight:800;color:var(--tx)}
+.sgn{font-size:12px;font-weight:800;background:var(--c);color:#fff;border-radius:99px;padding:0 7px;min-width:12px;text-align:center}
+.sgrp .it{padding:0 8px}.sgrp .it:last-child{border:0}.sgrp+.qed{margin-top:-6px}
+.sgrp.big{margin:10px 0 14px;border-radius:16px}.sgrp.big .sgh{font-size:16px;padding:8px 12px}.sgrp.big .sgn{font-size:14px;padding:1px 9px}
+.sgrp.big .sit{margin:0;border:0;border-bottom:1px solid var(--bd);border-radius:0}.sgrp.big .sit:last-child{border-bottom:0}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
@@ -232,7 +239,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SHOP)wake
 function shopMode(on){SHOP=on;try{localStorage.setItem('kosik-shop',on?'1':'0')}catch(e){}$('#shop').classList.toggle('hide',!on);document.body.classList.toggle('shopping',on);wake(on);if(on){window.scrollTo(0,0);renderShop()}else render()}
 function renderShop(){const S=$('#shop');if(!S||!me)return;const A=IL(),todo=A.filter(i=>!i.done),done=A.filter(i=>i.done).sort((a,b)=>ts(b.done_at)-ts(a.done_at));
  const r=x=>`<button class="sit${x.done?' done':''}" data-st="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}${(x.tags||[]).includes('bio')?' <span class="bio">BIO</span>':''}</span>${x.qty?`<span class="q">${esc(x.qty)}</span>`:''}</button>`;
- let h='';CATS.forEach(k=>SX(k.c).forEach(x=>{const M=todo.filter(i=>i.cat==k.c&&secOf(i.name,k.c,i.sec)==x.s).sort((a,b)=>a.name.localeCompare(b.name,'cs'));if(M.length)h+=`<div class="ssh">${x.l}</div>`+M.map(r).join('')}));
+ let h='';CATS.forEach(k=>SX(k.c).forEach(x=>{const M=todo.filter(i=>i.cat==k.c&&secOf(i.name,k.c,i.sec)==x.s).sort((a,b)=>a.name.localeCompare(b.name,'cs'));if(M.length)h+=`<div class="sgrp g-${k.c} big"><div class="sgh"><span>${x.l}</span><span class="sgn">${M.length}</span></div>${M.map(r).join('')}</div>`}));
  if(!todo.length)h+=`<div class="empty"><b>🎉</b><span>Všechno je v košíku.</span></div>`;
  if(done.length)h+=`<div class="ssh ok">✓ V košíku (${done.length})</div>`+done.map(r).join('');
  S.innerHTML=`<div class="shd"><div style="min-width:0;flex:1"><div class="snm">${esc(CL().name)}</div><div class="spr">Koupeno ${done.length} z ${A.length}</div></div><button class="sbk" id="sback">✕ Zpět</button></div>
@@ -303,7 +310,7 @@ function render(){
  else{
   if(!todo.length)h+=`<div class="empty"><b>🎉</b><span class="mut">Vše nakoupeno.</span></div>`;
   CATS.forEach(k=>{const L=todo.filter(i=>i.cat==k.c).sort((a,b)=>a.name.localeCompare(b.name,'cs'));if(!L.length)return;h+=`<div class="psep" style="border-color:${COL[k.c]}">${k.l.replace(/^\S+ /,'')}</div>`;
-   SX(k.c).forEach(x=>{const M=L.filter(i=>secOf(i.name,k.c,i.sec)==x.s);if(M.length)h+=`<div class="ssep">${x.l}</div>`+M.map(row).join('')})});
+   SX(k.c).forEach(x=>{const M=L.filter(i=>secOf(i.name,k.c,i.sec)==x.s);if(M.length)h+=`<div class="sgrp g-${k.c}"><div class="sgh"><span>${x.l}</span><span class="sgn">${M.length}</span></div>${M.map(row).join('')}</div>`})});
   if(done.length)h+=`<div class="psep" style="border-color:var(--ok)">V košíku (${done.length})</div>`+done.map(row).join('')+`<button class="btn" id="clr">✅ Ukončit nákup</button><div class="mut" style="text-align:center;margin-top:6px">Nakoupené se uloží do historie, nenakoupené zůstanou na seznamu.</div>`;
  }
  if(todo.length||done.length)h+=`<button class="btn lnk" id="sv">💾 Uložit seznam pod názvem</button>`;
