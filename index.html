@@ -148,8 +148,9 @@ input,select,textarea{font-size:16px!important}.qed input{font-size:16px!importa
 #f #sec{height:34px;margin-top:6px;padding:0 8px;border-radius:10px;font-size:16px!important}
 #nm::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
 .lbtns{display:flex;flex-direction:column;gap:4px;flex:none}.lbtns .sbtn{width:38px;height:31px;padding:0;font-size:15px}
-#qsec{grid-column:1/-1;height:30px;margin:0;padding:0 8px;border:1px solid var(--bd);border-radius:8px;font-size:16px!important;font-family:inherit;background:var(--card);color:var(--tx)}
 .chip.cu::after{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--c,#999);margin-left:5px;vertical-align:middle;opacity:.7}.chip.rm{background:var(--badb)!important;border-color:var(--bad)!important;color:var(--bad)!important}.chip.rm::after{display:none}.chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ied{display:grid;gap:4px;padding:8px 10px 10px;border-top:1px solid var(--bd);background:var(--bg);border-radius:0 0 10px 10px}.ied label{margin:2px 0 0;font-size:12px;font-weight:700;color:var(--mut)}.ied input,.ied select{height:34px;padding:0 8px;border:1px solid var(--bd);border-radius:8px;font-size:16px!important;font-family:inherit;background:var(--card);color:var(--tx);width:100%;box-sizing:border-box}.ieb{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}.ieb .sbtn{height:32px;font-size:14px}
+.it .ck .nm{cursor:text;text-decoration:underline dotted transparent}@media(hover:hover){.it .ck .nm:hover{text-decoration-color:var(--mut)}}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
@@ -179,7 +180,7 @@ input,select,textarea{font-size:16px!important}.qed input{font-size:16px!importa
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214083209';
+const VER='20261214083452';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -314,15 +315,20 @@ async function showHist(){const A=$('#adm');$('#app').classList.add('hide');A.cl
 function back(){$('#adm').classList.add('hide');$('#app').classList.remove('hide');render()}
 
 // --- vykreslení ---
-const UN=['ks','g','kg','ml','l','bal'];let QE=null;
+const UN=['ks','g','kg','ml','l','bal'];let QE=null,QM='q';
 const pq=q=>{const m=String(q||'').trim().replace(',','.').match(/^(\d+(?:\.\d+)?)\s*(.*)$/);return m?{n:+m[1],u:UN.includes(m[2])?m[2]:(m[2]?m[2]:'ks')}:{n:0,u:'ks'}};
 const fq=(n,u)=>n>0?String(n).replace('.',',')+' '+u:'';
-function qed(x){const q=pq(x.qty);return `<div class="qed" data-qe="${x.id}"><button class="qb" data-qm="-" aria-label="Méně">−</button><input id="qn" inputmode="decimal" value="${q.n?String(q.n).replace('.',','):''}" placeholder="0" aria-label="Množství"><button class="qb" data-qm="+" aria-label="Více">+</button><span></span><button class="qb ok" data-qs="1" aria-label="Uložit">✓</button><div class="units">${UN.map(u=>`<button data-qu="${u}" class="${u==q.u?'on':''}">${u}</button>`).join('')}</div><select id="qsec" aria-label="Přesunout do oddělení">${(()=>{const cs=secOf(x.name,x.cat,x.sec);return CATS.map(k=>`<optgroup label="${k.l}">${SX(k.c).map(o=>`<option value="${o.s}"${o.s==cs?' selected':''}>${o.l}</option>`).join('')}</optgroup>`).join('')})()}</select></div>`}
+function qed(x){const q=pq(x.qty);return `<div class="qed" data-qe="${x.id}"><button class="qb" data-qm="-" aria-label="Méně">−</button><input id="qn" inputmode="decimal" value="${q.n?String(q.n).replace('.',','):''}" placeholder="0" aria-label="Množství"><button class="qb" data-qm="+" aria-label="Více">+</button><span></span><button class="qb ok" data-qs="1" aria-label="Uložit">✓</button><div class="units">${UN.map(u=>`<button data-qu="${u}" class="${u==q.u?'on':''}">${u}</button>`).join('')}</div></div>`}
+function ied(x){const cs=secOf(x.name,x.cat,x.sec);return `<div class="ied" data-ie="${x.id}"><label>Název</label><input id="ien" value="${esc(x.name)}" maxlength="100" enterkeyhint="done"><label>Oddělení</label><select id="qsec">${CATS.map(k=>`<optgroup label="${k.l}">${SX(k.c).map(o=>`<option value="${o.s}"${o.s==cs?' selected':''}>${o.l}</option>`).join('')}</optgroup>`).join('')}</select><div class="ieb"><button class="sbtn lnk2" data-iec="1">Zrušit</button><button class="sbtn" data-ies="1">✓ Uložit</button></div></div>`}
+async function saveEdit(id){const x=I.find(i=>i.id==id);if(!x)return;const nm=$('#ien').value.trim(),sc=$('#qsec').value,c=SC[sc];QE=null;if(!nm){render();return}
+ const o={};if(nm!=x.name)o.name=nm;if(c&&(sc!=x.sec||c!=x.cat)){o.cat=c;o.sec=sc}if(!Object.keys(o).length){render();return}
+ Object.assign(x,o);render();toastOk(o.sec?'Uloženo, oddělení: '+SECS.find(z=>z.s==sc).l:'Uloženo');const{error}=await sb.from('shop_items').update(o).eq('id',id);fail(error);
+ if(o.sec){const k=norm(x.name),h=H[k]||{key:k,n:1,name:x.name,last_at:new Date().toISOString()};h.cat=c;h.sec=sc;H[k]=h;sb.from('shop_history').upsert({user_id:me.id,key:k,name:x.name,cat:c,sec:sc,n:h.n,last_at:h.last_at}).then(()=>{})}}
 async function moveItem(id,sc){const x=I.find(i=>i.id==id);if(!x)return;const c=SC[sc];if(!c)return;x.cat=c;x.sec=sc;QE=null;render();toastOk('Přesunuto do '+SECS.find(o=>o.s==sc).l);const{error}=await sb.from('shop_items').update({cat:c,sec:sc}).eq('id',id);fail(error);
  const k=norm(x.name),h=H[k];if(h){h.cat=c;h.sec=sc;sb.from('shop_history').update({cat:c,sec:sc}).eq('user_id',me.id).eq('key',k).then(()=>{})}}
 async function unOffer(n){const k=norm(n);delete H[k];render();toastOk('Odebráno z nabídky');const{error}=await sb.from('shop_history').delete().eq('user_id',me.id).eq('key',k);fail(error)}
 function row(x){const r=row0(x);return QE==x.id?`<div class="qwrap">${r}</div>`:r}
-function row0(x){return `<div class="it${x.done?' done':''}"><button class="ck" data-t="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}</span></button>${x.cat=='potraviny'&&(['ovoce','zelenina'].includes(secOf(x.name,x.cat,x.sec))||(x.tags||[]).includes('bio'))?`<button class="tg${(x.tags||[]).includes('bio')?' on':''}" data-bio="${x.id}" aria-label="BIO" aria-pressed="${(x.tags||[]).includes('bio')}">BIO</button>`:''}<button class="q${x.qty?'':' q0'}" data-q="${x.id}" aria-label="Množství">${x.qty?esc(x.qty):'+ kolik'}</button><button class="x" data-d="${x.id}" aria-label="Smazat">×</button></div>${QE==x.id?qed(x):''}`}
+function row0(x){return `<div class="it${x.done?' done':''}"><button class="ck" data-t="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}</span></button>${x.cat=='potraviny'&&(['ovoce','zelenina'].includes(secOf(x.name,x.cat,x.sec))||(x.tags||[]).includes('bio'))?`<button class="tg${(x.tags||[]).includes('bio')?' on':''}" data-bio="${x.id}" aria-label="BIO" aria-pressed="${(x.tags||[]).includes('bio')}">BIO</button>`:''}<button class="q${x.qty?'':' q0'}" data-q="${x.id}" aria-label="Množství">${x.qty?esc(x.qty):'+ kolik'}</button><button class="x" data-d="${x.id}" aria-label="Smazat">×</button></div>${QE==x.id?(QM=='e'?ied(x):qed(x)):''}`}
 async function setQty(id,q){const x=I.find(i=>i.id==id);QE=null;if(!x){render();return}x.qty=q;render();const{error}=await sb.from('shop_items').update({qty:q}).eq('id',id);fail(error)}
 async function togBio(id){const x=I.find(i=>i.id==id);if(!x)return;const t=(x.tags||[]).filter(v=>v!='bio');if(!(x.tags||[]).includes('bio'))t.push('bio');x.tags=t;render();const{error}=await sb.from('shop_items').update({tags:t}).eq('id',id);fail(error)}
 function render(){
@@ -394,12 +400,13 @@ $('#lcard').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.dataset.ld){if(!b.dataset.s){b.dataset.s=1;b.style.width='auto';b.style.padding='0 12px';b.textContent='Opravdu smazat?';return}delList(b.dataset.ld)}};
 $('#cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;render()}};
 $('#flt').onclick=e=>{const b=e.target.closest('button');if(b){flt=b.dataset.c;if(flt!='vse')cat=flt;render()}};
-$('#list').onchange=e=>{if(e.target.id=='qsec'){const E=e.target.closest('.qed');moveItem(E.dataset.qe,e.target.value)}};
-$('#list').onkeydown=e=>{if(e.key=='Enter'&&e.target.id=='qn'){e.preventDefault();const s=$('[data-qs]');if(s)s.click()}};
+$('#list').onkeydown=e=>{if(e.key=='Enter'&&e.target.id=='ien'){e.preventDefault();saveEdit(e.target.closest('.ied').dataset.ie);return}if(e.key=='Enter'&&e.target.id=='qn'){e.preventDefault();const s=$('[data-qs]');if(s)s.click()}};
 $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id=='sv'){SV=true;render();window.scrollTo({top:0,behavior:'smooth'});const e=$('#lnm');if(e){e.focus();e.select()}return}
  if(b.dataset.bio){togBio(b.dataset.bio);return}
- if(b.dataset.q){QE=QE==b.dataset.q?null:b.dataset.q;render();const n=$('#qn');if(n&&!matchMedia('(pointer:coarse)').matches)n.focus();return}
+ const IE=b.closest('.ied');if(IE){e.preventDefault();if(b.dataset.ies)saveEdit(IE.dataset.ie);else if(b.dataset.iec){QE=null;render()}return}
+ if(b.dataset.t&&e.target.closest('.nm')){QM='e';QE=b.dataset.t;render();return}
+ if(b.dataset.q){QE=QE==b.dataset.q&&QM=='q'?null:b.dataset.q;QM='q';render();const n=$('#qn');if(n&&!matchMedia('(pointer:coarse)').matches)n.focus();return}
  const E=b.closest('.qed');if(E){e.preventDefault();const id=E.dataset.qe,n=$('#qn'),cu=()=>(E.querySelector('.units .on')||{}).dataset?.qu||'ks',v=()=>parseFloat(n.value.replace(',','.'))||0;
   if(b.dataset.qm){const u=cu(),st=u=='g'||u=='ml'?50:u=='kg'||u=='l'?0.5:1;n.value=String(Math.max(0,Math.round((v()+(b.dataset.qm=='+'?st:-st))*100)/100)).replace('.',',')}
   else if(b.dataset.qu){E.querySelectorAll('.units button').forEach(x=>x.classList.toggle('on',x==b))}
