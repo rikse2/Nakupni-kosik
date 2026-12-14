@@ -48,6 +48,11 @@ h3{font-size:18px;margin:0 0 4px}h2{font-size:24px;margin:8px 0 12px}label{displ
 @media(min-width:700px){header{max-width:640px;box-sizing:border-box;margin:0 auto;border-radius:0 0 20px 20px}}
 .lrow{display:flex;gap:8px;align-items:center}.sbtn{flex:0 0 auto;font:inherit;font-size:17px;font-weight:800;height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--pri);color:#fff}
 .ttl{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}.lu{display:none}@media(max-width:480px){.lw,.lc{display:none}.lu{display:inline}}.off{width:max-content;max-width:88vw;text-align:center}
+select{width:100%;box-sizing:border-box;font:inherit;font-size:17px;font-weight:700;height:48px;padding:0 12px;margin-top:10px;border:2px solid var(--food);border-radius:14px;background:var(--foodb);color:var(--tx)}
+.ssep{font-size:14px;font-weight:800;color:var(--mut);margin:10px 0 0;padding-left:12px}
+.ctog{width:100%;display:flex;justify-content:space-between;align-items:center;font:inherit;font-size:18px;font-weight:800;background:none;border:0;color:var(--tx);padding:0;cursor:pointer}
+#catl .lists{display:flex;gap:6px;overflow-x:auto;padding:12px 0 6px;scrollbar-width:none}#catl .lists::-webkit-scrollbar{display:none}#catl .lists button{flex:0 0 auto;font:inherit;font-size:15px;font-weight:800;padding:8px 12px;border-radius:12px;border:2px solid var(--bd);background:var(--bg);color:var(--tx);white-space:nowrap}#catl .lists button.on{border-color:var(--food);background:var(--foodb)}
+.chip.in{background:var(--okb);border-color:var(--ok)}.chip.in::before{content:'✓ ';color:var(--ok)}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
@@ -60,9 +65,11 @@ h3{font-size:18px;margin:0 0 4px}h2{font-size:24px;margin:8px 0 12px}label{displ
    <div class="addrow"><input id="nm" placeholder="Co koupit…" list="sug" enterkeyhint="done" aria-label="Položka"><input id="qt" placeholder="Kolik" aria-label="Množství"></div>
    <datalist id="sug"></datalist>
    <div class="cats" id="cats"></div>
+   <select id="sec" aria-label="Oddělení"></select>
    <button class="btn" type="submit">Přidat na seznam</button>
   </form>
  </div>
+ <div class="card" id="catl"></div>
  <div class="flt" id="flt"></div>
  <div class="card" id="list"></div>
  <div class="card hide" id="often"><h3>Často kupuješ</h3><div class="mut">Klepnutím přidáš zpátky na seznam.</div><div class="chips" id="chips"></div></div>
@@ -74,6 +81,24 @@ const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_pu
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATS=[{c:'potraviny',l:'🥦 Potraviny'},{c:'drogerie',l:'🧴 Drogerie'},{c:'ostatni',l:'📦 Ostatní'}];
+const SECS=[
+ {s:'pecivo',l:'🥖 Pečivo',p:['Rohlíky','Chléb','Chleba toustový','Bagety','Housky','Kaiserky','Celozrnné pečivo','Vánočka','Koláče','Croissanty','Buchty','Tortilly']},
+ {s:'ovoce',l:'🍎 Ovoce',p:['Jablka','Banány','Hrušky','Pomeranče','Mandarinky','Citrony','Hroznové víno','Jahody','Borůvky','Maliny','Kiwi','Ananas','Meloun','Švestky','Broskve','Avokádo']},
+ {s:'zelenina',l:'🥕 Zelenina',p:['Brambory','Cibule','Česnek','Mrkev','Rajčata','Okurky','Paprika','Salát','Zelí','Květák','Brokolice','Cuketa','Celer','Petržel','Pórek','Ředkvičky','Žampiony','Jarní cibulka','Čerstvé bylinky']},
+ {s:'mlecne',l:'🥛 Mléčné a vejce',p:['Mléko','Máslo','Jogurt bílý','Jogurty ovocné','Smetana na vaření','Šlehačka','Zakysaná smetana','Tvaroh','Kefír','Podmáslí','Vejce','Pomazánkové máslo','Pudink']},
+ {s:'syry',l:'🧀 Sýry',p:['Eidam','Gouda','Ementál','Niva','Hermelín','Mozzarella','Parmazán','Tavený sýr','Cottage','Lučina','Olomoucké tvarůžky','Balkánský sýr']},
+ {s:'uzeniny',l:'🥓 Uzeniny',p:['Šunka','Salám','Párky','Klobása','Slanina','Špekáčky','Debrecínka','Tlačenka','Paštika','Vysočina','Kabanos']},
+ {s:'maso',l:'🥩 Maso a ryby',p:['Kuřecí prsa','Kuřecí stehna','Celé kuře','Vepřová krkovice','Vepřová plec','Vepřová kotleta','Hovězí zadní','Mleté maso','Krůtí maso','Filé','Losos','Tuňák v konzervě','Sardinky']},
+ {s:'trvanlive',l:'🍝 Trvanlivé',p:['Těstoviny','Rýže','Mouka hladká','Mouka polohrubá','Cukr','Sůl','Olej','Ocet','Kečup','Hořčice','Majonéza','Rajský protlak','Luštěniny','Ovesné vločky','Müsli','Kukuřice v konzervě','Med','Džem','Strouhanka','Droždí','Prášek do pečiva']},
+ {s:'koreni',l:'🧂 Koření',p:['Pepř','Paprika mletá','Kmín','Majoránka','Bobkový list','Oregano','Bazalka','Skořice','Vanilkový cukr','Bujón']},
+ {s:'sladkosti',l:'🍫 Sladkosti a snacky',p:['Čokoláda','Sušenky','Oplatky','Bonbony','Chipsy','Arašídy','Tyčinky','Ořechy','Rozinky']},
+ {s:'napoje',l:'🥤 Nápoje',p:['Voda','Minerálka','Džus','Limonáda','Káva','Čaj','Pivo','Víno','Sirup','Kakao']},
+ {s:'mrazene',l:'🧊 Mražené',p:['Mražená zelenina','Hranolky','Pizza','Zmrzlina','Rybí prsty','Mražené ovoce','Pelmeně']},
+ {s:'jine',l:'🛒 Ostatní potraviny',p:[]}];
+const SL=Object.fromEntries(SECS.map(x=>[x.s,x.l]));
+const PS={};SECS.forEach(x=>x.p.forEach(n=>PS[n.toLocaleLowerCase('cs')]=x.s));
+const secOf=(name,s)=>s||PS[name.trim().toLocaleLowerCase('cs')]||(H[name.trim().toLocaleLowerCase('cs')]||{}).sec||'jine';
+let sec='',csec=localStorage.getItem('kosik-csec')||'pecivo',copen=localStorage.getItem('kosik-copen')=='1';
 const COL={potraviny:'var(--food)',drogerie:'var(--drog)',ostatni:'var(--oth)'};
 let P=null,U=[],me=null,I=[],H={},cat='potraviny',flt='vse',msg='',ok='',ch=null;
 const norm=s=>s.trim().toLocaleLowerCase('cs');
@@ -102,17 +127,17 @@ function live(){if(ch)return;ch=sb.channel('shop').on('postgres_changes',{event:
   if(p.eventType=='DELETE')I=I.filter(x=>x.id!=p.old.id);else{const i=I.findIndex(x=>x.id==p.new.id);if(i<0)I.push(p.new);else I[i]=p.new}render()}).subscribe()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)load()});
 
-async function add(name,qty,c){name=name.trim();if(!name)return;const k=norm(name);
+async function add(name,qty,c,s0){name=name.trim();if(!name)return;const k=norm(name);const sc=c=='potraviny'?secOf(name,s0):'';
  const ex=I.find(x=>norm(x.name)==k&&!x.done);
- if(ex){const o={cat:c};if(qty)o.qty=qty;Object.assign(ex,o);render();const{error}=await sb.from('shop_items').update(o).eq('id',ex.id);fail(error)}
- else{const x={id:crypto.randomUUID(),user_id:me.id,name,qty:qty||'',cat:c,done:false,created_at:new Date().toISOString()};I.push(x);render();const{error}=await sb.from('shop_items').insert(x);fail(error)}
- const h=H[k]||{key:k,n:0};h.name=name;h.cat=c;h.n++;h.last_at=new Date().toISOString();H[k]=h;render();
- sb.from('shop_history').upsert({user_id:me.id,key:k,name,cat:c,n:h.n,last_at:h.last_at}).then(()=>{})}
+ if(ex){const o={cat:c,sec:sc};if(qty)o.qty=qty;Object.assign(ex,o);render();const{error}=await sb.from('shop_items').update(o).eq('id',ex.id);fail(error)}
+ else{const x={id:crypto.randomUUID(),user_id:me.id,name,qty:qty||'',cat:c,sec:sc,done:false,created_at:new Date().toISOString()};I.push(x);render();const{error}=await sb.from('shop_items').insert(x);fail(error)}
+ const h=H[k]||{key:k,n:0};h.name=name;h.cat=c;h.sec=sc;h.n++;h.last_at=new Date().toISOString();H[k]=h;render();
+ sb.from('shop_history').upsert({user_id:me.id,key:k,name,cat:c,sec:sc,n:h.n,last_at:h.last_at}).then(()=>{})}
 async function toggle(id){const x=I.find(i=>i.id==id);if(!x)return;x.done=!x.done;x.done_at=x.done?new Date().toISOString():null;render();
  const{error}=await sb.from('shop_items').update({done:x.done,done_at:x.done_at}).eq('id',id);fail(error)}
 async function del(id){I=I.filter(i=>i.id!=id);render();const{error}=await sb.from('shop_items').delete().eq('id',id);fail(error)}
 async function finish(){const D=I.filter(i=>i.done);if(!D.length)return;
- const t={id:crypto.randomUUID(),user_id:me.id,finished_at:new Date().toISOString(),items:D.map(i=>({name:i.name,qty:i.qty||'',cat:i.cat}))};
+ const t={id:crypto.randomUUID(),user_id:me.id,finished_at:new Date().toISOString(),items:D.map(i=>({name:i.name,qty:i.qty||'',cat:i.cat,sec:i.sec||''}))};
  const r=await sb.from('shop_trips').insert(t);if(r.error)return fail(r.error);
  const ids=D.map(i=>i.id);I=I.filter(i=>!ids.includes(i.id));render();const{error}=await sb.from('shop_items').delete().in('id',ids);fail(error);toastOk('Nákup je uložený v historii 🕘')}
 function toastOk(t){toast(t);const d=$('.off');if(d)d.style.background='var(--ok)'}
@@ -125,13 +150,18 @@ async function showHist(){const A=$('#adm');$('#app').classList.add('hide');A.cl
  <div class="lrow" style="margin-top:10px"><button class="sbtn" data-re="${t.id}" style="flex:1">Použít znovu</button><button class="x" data-td="${t.id}" aria-label="Smazat z historie">×</button></div></div>`).join(''):`<div class="card empty"><b>🕘</b><span class="mut">Zatím tu nic není. Až v košíku odškrtáš nákup, dej dole „Ukončit nákup“ a uloží se sem.</span></div>`)+
  `<button class="btn lnk" id="bk">← Zpět na seznam</button>`;
  $('#bk').onclick=back;
- A.querySelectorAll('[data-re]').forEach(b=>b.onclick=async()=>{const t=T.find(x=>x.id==b.dataset.re);back();for(const i of t.items)await add(i.name,i.qty,i.cat);toastOk('Položky jsou zpátky na seznamu.')});
+ A.querySelectorAll('[data-re]').forEach(b=>b.onclick=async()=>{const t=T.find(x=>x.id==b.dataset.re);back();for(const i of t.items)await add(i.name,i.qty,i.cat,i.sec);toastOk('Položky jsou zpátky na seznamu.')});
  A.querySelectorAll('[data-td]').forEach(b=>b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.style.width='auto';b.textContent='Smazat?';return}await sb.from('shop_trips').delete().eq('id',b.dataset.td);showHist()})}
 function back(){$('#adm').classList.add('hide');$('#app').classList.remove('hide')}
 
 // --- vykreslení ---
 function row(x){return `<div class="it${x.done?' done':''}"><button class="ck" data-t="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}</span>${x.qty?`<span class="q">${esc(x.qty)}</span>`:''}</button><button class="x" data-d="${x.id}" aria-label="Smazat">×</button></div>`}
 function render(){
+ const sl=$('#sec');sl.classList.toggle('hide',cat!='potraviny');sl.innerHTML=`<option value="">Oddělení: ${esc(SL[secOf($('#nm').value)]||'automaticky')}</option>`+SECS.map(x=>`<option value="${x.s}"${x.s==sec?' selected':''}>${x.l}</option>`).join('');
+ const onl=new Set(I.filter(i=>!i.done).map(i=>norm(i.name))),CS=SECS.find(x=>x.s==csec)||SECS[0];
+ const extra=Object.values(H).filter(v=>v.cat=='potraviny'&&(v.sec||'jine')==CS.s&&!PS[v.key]).map(v=>v.name);
+ $('#catl').innerHTML=`<button class="ctog" id="ctog"><span>📋 Nabídka potravin</span><span>${copen?'▲':'▼'}</span></button>`+(copen?`<div class="lists">${SECS.map(x=>`<button data-cs="${x.s}" class="${x.s==CS.s?'on':''}">${x.l}</button>`).join('')}</div><div class="chips">${[...CS.p,...extra].map(n=>{const o=onl.has(norm(n));return `<button class="chip${o?' in':''}" data-p="${esc(n)}">${esc(n)}</button>`}).join('')||'<span class="mut">Sem se přidají potraviny, které zařadíš do Ostatních potravin.</span>'}</div><div class="mut" style="margin-top:8px">Klepnutím přidáš na seznam, dalším klepnutím zase odebereš.</div>`:'');
+ {const o=$('#catl .lists button.on');if(o){const L=o.parentNode;L.scrollLeft=o.offsetLeft-L.offsetLeft-(L.clientWidth-o.offsetWidth)/2}}
  $('#cats').innerHTML=CATS.map(x=>`<button type="button" data-c="${x.c}" class="${x.c==cat?'on':''}">${x.l}</button>`).join('');
  const cnt=c=>I.filter(i=>!i.done&&(c=='vse'||i.cat==c)).length;
  $('#flt').innerHTML=[{c:'vse',l:'Vše'},...CATS].map(x=>`<button data-c="${x.c}" class="${x.c==flt?'on':''}">${x.l.replace(/^\S+ /,'')} (${cnt(x.c)})</button>`).join('');
@@ -140,7 +170,8 @@ function render(){
  if(!todo.length&&!done.length)h=`<div class="empty"><b>🧺</b><span class="mut">Seznam je prázdný. Přidej první položku nahoře.</span></div>`;
  else{
   if(!todo.length)h+=`<div class="empty"><b>🎉</b><span class="mut">Vše nakoupeno.</span></div>`;
-  CATS.forEach(k=>{const L=todo.filter(i=>i.cat==k.c).sort((a,b)=>a.name.localeCompare(b.name,'cs'));if(L.length)h+=`<div class="psep" style="border-color:${COL[k.c]}">${k.l.replace(/^\S+ /,'')}</div>`+L.map(row).join('')});
+  CATS.forEach(k=>{const L=todo.filter(i=>i.cat==k.c).sort((a,b)=>a.name.localeCompare(b.name,'cs'));if(!L.length)return;h+=`<div class="psep" style="border-color:${COL[k.c]}">${k.l.replace(/^\S+ /,'')}</div>`;
+   if(k.c!='potraviny')h+=L.map(row).join('');else SECS.forEach(x=>{const M=L.filter(i=>(i.sec||secOf(i.name))==x.s);if(M.length)h+=`<div class="ssep">${x.l}</div>`+M.map(row).join('')})});
   if(done.length)h+=`<div class="psep" style="border-color:var(--ok)">V košíku (${done.length})</div>`+done.map(row).join('')+`<button class="btn" id="clr">✅ Ukončit nákup</button><div class="mut" style="text-align:center;margin-top:6px">Nakoupené se uloží do historie, nenakoupené zůstanou na seznamu.</div>`;
  }
  $('#list').innerHTML=h;
@@ -150,12 +181,16 @@ function render(){
  $('#chips').innerHTML=F.map(v=>`<button class="chip" data-h="${esc(v.key)}">${esc(v.name)}</button>`).join('');
  $('#sug').innerHTML=Object.values(H).map(v=>`<option value="${esc(v.name)}">`).join('');
 }
-$('#f').onsubmit=e=>{e.preventDefault();add($('#nm').value,$('#qt').value.trim(),cat);$('#nm').value='';$('#qt').value='';$('#nm').focus()};
-$('#nm').oninput=()=>{const h=H[norm($('#nm').value)];if(h&&h.cat!=cat){cat=h.cat;render()}};
+$('#f').onsubmit=e=>{e.preventDefault();add($('#nm').value,$('#qt').value.trim(),cat,sec);sec='';$('#nm').value='';$('#qt').value='';$('#nm').focus()};
+$('#nm').oninput=()=>{const v=norm($('#nm').value),h=H[v];if(h&&h.cat!=cat)cat=h.cat;else if(PS[v])cat='potraviny';sec='';render()};
+$('#sec').onchange=e=>{sec=e.target.value};
+$('#catl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='ctog'){copen=!copen;try{localStorage.setItem('kosik-copen',copen?'1':'0')}catch(_){}render()}
+ else if(b.dataset.cs){csec=b.dataset.cs;try{localStorage.setItem('kosik-csec',csec)}catch(_){}render()}
+ else if(b.dataset.p){const n=b.dataset.p,ex=I.find(i=>!i.done&&norm(i.name)==norm(n));if(ex)del(ex.id);else add(n,'','potraviny',csec)}};
 $('#cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;render()}};
 $('#flt').onclick=e=>{const b=e.target.closest('button');if(b){flt=b.dataset.c;if(flt!='vse')cat=flt;render()}};
 $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)toggle(b.dataset.t);else if(b.dataset.d)del(b.dataset.d);else if(b.id=='clr'){if(!b.dataset.s){b.dataset.s=1;b.textContent='Opravdu ukončit nákup?';return}finish()}};
-$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=H[b.dataset.h];if(h)add(h.name,'',h.cat)};
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=H[b.dataset.h];if(h)add(h.name,'',h.cat,h.sec)};
 $('#out').onclick=()=>logout();
 // --- účet a správa účtů (jen správce) ---
 async function fn(b){const{data,error}=await sb.functions.invoke('admin-users',{body:b});if(error){let m='Chyba serveru.';try{m=(await error.context.json()).error||m}catch(e){}throw new Error(m)}return data}
