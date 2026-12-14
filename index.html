@@ -173,7 +173,7 @@ input,select,textarea{font-size:16px!important}.qed input{font-size:16px!importa
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214081118';
+const VER='20261214081645';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -313,7 +313,7 @@ const pq=q=>{const m=String(q||'').trim().replace(',','.').match(/^(\d+(?:\.\d+)
 const fq=(n,u)=>n>0?String(n).replace('.',',')+' '+u:'';
 function qed(x){const q=pq(x.qty);return `<div class="qed" data-qe="${x.id}"><button class="qb" data-qm="-" aria-label="Méně">−</button><input id="qn" inputmode="decimal" value="${q.n?String(q.n).replace('.',','):''}" placeholder="0" aria-label="Množství"><button class="qb" data-qm="+" aria-label="Více">+</button><span></span><button class="qb ok" data-qs="1" aria-label="Uložit">✓</button><div class="units">${UN.map(u=>`<button data-qu="${u}" class="${u==q.u?'on':''}">${u}</button>`).join('')}</div></div>`}
 function row(x){const r=row0(x);return QE==x.id?`<div class="qwrap">${r}</div>`:r}
-function row0(x){return `<div class="it${x.done?' done':''}"><button class="ck" data-t="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}</span></button>${x.cat=='potraviny'?`<button class="tg${(x.tags||[]).includes('bio')?' on':''}" data-bio="${x.id}" aria-label="BIO" aria-pressed="${(x.tags||[]).includes('bio')}">BIO</button>`:''}<button class="q${x.qty?'':' q0'}" data-q="${x.id}" aria-label="Množství">${x.qty?esc(x.qty):'+ kolik'}</button><button class="x" data-d="${x.id}" aria-label="Smazat">×</button></div>${QE==x.id?qed(x):''}`}
+function row0(x){return `<div class="it${x.done?' done':''}"><button class="ck" data-t="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}</span></button>${x.cat=='potraviny'&&(['ovoce','zelenina'].includes(secOf(x.name,x.cat,x.sec))||(x.tags||[]).includes('bio'))?`<button class="tg${(x.tags||[]).includes('bio')?' on':''}" data-bio="${x.id}" aria-label="BIO" aria-pressed="${(x.tags||[]).includes('bio')}">BIO</button>`:''}<button class="q${x.qty?'':' q0'}" data-q="${x.id}" aria-label="Množství">${x.qty?esc(x.qty):'+ kolik'}</button><button class="x" data-d="${x.id}" aria-label="Smazat">×</button></div>${QE==x.id?qed(x):''}`}
 async function setQty(id,q){const x=I.find(i=>i.id==id);QE=null;if(!x){render();return}x.qty=q;render();const{error}=await sb.from('shop_items').update({qty:q}).eq('id',id);fail(error)}
 async function togBio(id){const x=I.find(i=>i.id==id);if(!x)return;const t=(x.tags||[]).filter(v=>v!='bio');if(!(x.tags||[]).includes('bio'))t.push('bio');x.tags=t;render();const{error}=await sb.from('shop_items').update({tags:t}).eq('id',id);fail(error)}
 function render(){
