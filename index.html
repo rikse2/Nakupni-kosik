@@ -225,6 +225,9 @@ html.mw nav button{font-size:23px}
 html.m #f #nm{border:1.5px solid color-mix(in oklch,var(--pri) 55%,var(--bd))!important;background:var(--card)!important}html.m #f #nm:focus{border-color:var(--pri)!important}
 #catl.k-potraviny{--c:oklch(0.5 0.12 150);--cb:oklch(0.95 0.04 150)}#catl.k-drogerie{--c:oklch(0.5 0.13 250);--cb:oklch(0.95 0.03 250)}#catl.k-ostatni{--c:oklch(0.6 0.14 60);--cb:oklch(0.96 0.045 75)}
 [data-theme=dark] #catl.k-potraviny{--cb:oklch(0.3 0.05 150)}[data-theme=dark] #catl.k-drogerie{--cb:oklch(0.3 0.05 250)}[data-theme=dark] #catl.k-ostatni{--cb:oklch(0.32 0.05 70)}
+#f{position:relative}.sugbox{position:absolute;left:10px;right:10px;z-index:20;margin-top:4px;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 12px 30px -10px oklch(0 0 0/30%);overflow:hidden}
+.sugbox .sg{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border:0;border-bottom:1px solid var(--bd);background:none;font:inherit;font-size:15px;color:var(--tx);text-align:left;cursor:pointer}.sugbox .sg:last-child{border-bottom:0}.sugbox .sg:active{background:var(--bg)}
+.sgn1{flex:1;min-width:0;font-weight:600}.sgs{font-size:12px;color:var(--mut);white-space:nowrap}.sgo{font-size:11px;font-weight:700;color:var(--ok);background:var(--okb);border-radius:99px;padding:1px 7px;white-space:nowrap}.sugbox .sg.in .sgn1{color:var(--mut)}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span id="who" class="who"></span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
@@ -236,8 +239,8 @@ html.m #f #nm{border:1.5px solid color-mix(in oklch,var(--pri) 55%,var(--bd))!im
  <div class="card" id="lcard"></div>
  <div class="card">
   <form id="f" autocomplete="off">
-   <div class="addrow"><input id="nm" placeholder="Co koupit (pokud produkt není v seznamu)" list="sug" enterkeyhint="done" aria-label="Položka"><button class="btn addb" type="submit" aria-label="Přidat na seznam" title="Přidat na seznam">＋</button></div>
-   <datalist id="sug"></datalist>
+   <div class="addrow"><input id="nm" placeholder="Co koupit (pokud produkt není v seznamu)" enterkeyhint="done" aria-label="Položka" autocomplete="off"><button class="btn addb" type="submit" aria-label="Přidat na seznam" title="Přidat na seznam">＋</button></div>
+   <datalist id="sug"></datalist><div id="sugbox" class="sugbox hide"></div>
    <div class="cats" id="cats"></div>
    <select id="sec" aria-label="Oddělení"></select>
   </form>
@@ -255,7 +258,7 @@ html.m #f #nm{border:1.5px solid color-mix(in oklch,var(--pri) 55%,var(--bd))!im
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214104131';
+const VER='20261214105418';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -466,9 +469,21 @@ function render(){
  $('#chips').innerHTML=F.map(v=>`<button class="chip" data-h="${esc(v.key)}">${esc(v.name)}</button>`).join('');
  $('#sug').innerHTML=Object.values(H).map(v=>`<option value="${esc(v.name)}">`).join('');
 }
-$('#f').onsubmit=e=>{e.preventDefault();add($('#nm').value,'',cat,CSEC[cat],FBIO?['bio']:[]);$('#nm').value='';FBIO=false;$('#nm').focus()};
+$('#f').onsubmit=e=>{e.preventDefault();add($('#nm').value,'',cat,CSEC[cat],FBIO?['bio']:[]);$('#nm').value='';FBIO=false;$('#sugbox').classList.add('hide');$('#nm').focus()};
 $('#nm').oninput=()=>{const v=norm($('#nm').value),h=H[v];let ch=false;const c2=h?h.cat:PS[v]?SC[PS[v]]:null;if(c2&&c2!=cat){cat=c2;ch=true}
  const k=c2?secOf(v,c2,h&&h.sec):null;if(k&&k!=CSEC[cat]){CSEC[cat]=k;saveC();ch=true}if(ch)render()};
+const fold=t=>norm(t).normalize('NFD').replace(/[̀-ͯ]/g,'');
+function sugShow(){const B=$('#sugbox'),q=fold($('#nm').value);if(q.length<1){B.classList.add('hide');B.innerHTML='';return}
+ const seen=new Set(),R=[];SECS.forEach(x=>x.p.forEach(n=>{const k=norm(n);if(!seen.has(k)){seen.add(k);R.push({n,s:x.s})}}));Object.values(H).forEach(v=>{const k=norm(v.name);if(!seen.has(k)){seen.add(k);R.push({n:v.name,s:secOf(v.name,v.cat,v.sec)})}});
+ const M=R.map(r=>{const f=fold(r.n),i=f.indexOf(q);return i<0?null:Object.assign(r,{sc:(i==0?0:f.includes(' '+q)?1:2)})}).filter(Boolean).sort((a,b)=>a.sc-b.sc||a.n.localeCompare(b.n,'cs')).slice(0,8);
+ if(!M.length){B.classList.add('hide');B.innerHTML='';return}
+ const on=new Set(IL().filter(i=>!i.done).map(i=>norm(i.name)));
+ B.innerHTML=M.map(r=>{const x=SECS.find(z=>z.s==r.s)||{l:''},o=on.has(norm(r.n));return `<button type="button" class="sg${o?' in':''}" data-sg="${esc(r.n)}" data-ss="${r.s}"><span class="sgn1">${esc(r.n)}</span><span class="sgs g-${SC[r.s]||''}">${x.l}</span>${o?'<span class="sgo">✓ na seznamu</span>':''}</button>`}).join('');B.classList.remove('hide')}
+$('#nm').addEventListener('input',sugShow);
+$('#nm').addEventListener('blur',()=>setTimeout(()=>{$('#sugbox').classList.add('hide')},200));
+$('#nm').addEventListener('focus',sugShow);
+$('#sugbox').addEventListener('pointerdown',e=>e.preventDefault());
+$('#sugbox').onclick=e=>{const b=e.target.closest('[data-sg]');if(!b)return;const n=b.dataset.sg,sc=b.dataset.ss;if(b.classList.contains('in')){toast('„'+n+'“ už na seznamu máš.');return}add(n,'',SC[sc],sc);$('#nm').value='';sugShow();toastOk('Přidáno: '+n)};
 $('#sec').onchange=e=>{CSEC[cat]=e.target.value;saveC();render()};
 let LPT=null,LPX=false;
 $('#catl').addEventListener('pointerdown',e=>{const b=e.target.closest('.chip.cu');if(!b)return;clearTimeout(LPT);LPT=setTimeout(()=>{LPX=true;b.dataset.rm='1';b.classList.add('rm');b.textContent='✕ Odebrat '+b.dataset.p+'?';setTimeout(()=>{if(b.isConnected&&b.dataset.rm){delete b.dataset.rm;b.classList.remove('rm');b.textContent=b.dataset.p}},4000)},600)});
