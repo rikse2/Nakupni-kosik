@@ -242,9 +242,10 @@ html.m #f #nm{border:1.5px solid color-mix(in oklch,var(--pri) 55%,var(--bd))!im
 .akt{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;border:1px solid oklch(0.85 0.06 0);background:oklch(0.97 0.02 0);text-decoration:none;font-size:15px}.akt .ic{width:17px;height:17px;vertical-align:0}
 #list{position:relative}#list.hasakh{padding-top:22px}.akh{position:absolute;top:5px;transform:translateX(-50%);font-size:11px;font-weight:700;color:#d6336c;letter-spacing:.02em;white-space:nowrap;pointer-events:none}
 .sst{display:flex;gap:8px;padding:10px 12px 0;max-width:640px;margin:0 auto}.stb{font:inherit;font-size:15px;font-weight:700;border:1px solid var(--bd);background:var(--card,#fff);color:inherit;border-radius:999px;padding:8px 14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stb .ic{margin-right:2px}.stp{max-width:640px;margin:8px auto 0;padding:6px;background:var(--card,#fff);border:1px solid var(--bd);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12)}.sted{max-width:640px;margin:10px auto;padding:14px;background:var(--card,#fff);border-radius:16px;border:1px solid var(--bd)}.sted input{font-size:16px}.sto{display:flex;align-items:center;gap:6px;padding:6px 8px;margin:4px 0;border-radius:10px;background:var(--bg);border:1px solid var(--bd)}.stl{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sta{flex:none;width:40px;height:34px;border-radius:9px;border:1px solid var(--bd);background:var(--card,#fff);font-size:14px;color:inherit}.sta:disabled{opacity:.3}
+.offb{flex:none;font-size:11px;font-weight:700;background:#fff3cd;color:#7a5200;border-radius:999px;padding:3px 8px;margin-left:4px;white-space:nowrap}
 .hide{display:none!important}
 </style></head><body>
-<header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span id="who" class="who"></span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
+<header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span id="who" class="who"></span><span id="offb" class="offb hide"></span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
 <div id="shop" class="hide"></div>
 <main>
  <div id="lg"></div>
@@ -273,8 +274,21 @@ html.m #f #nm{border:1.5px solid color-mix(in oklch,var(--pri) 55%,var(--bd))!im
 <script>
 /* po >10 min nečinnosti (i při zavřené aplikaci) se přihlášení zahodí ještě před startem */
 let IDLEOUT=false;try{const la=+(localStorage.getItem('kosik-la')||0);if(la&&Date.now()-la>10*60e3&&Object.keys(localStorage).some(k=>k.startsWith('sb-'))){Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k));localStorage.removeItem('kosik-la');IDLEOUT=true}}catch(e){}
-const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214132733';
+/* offline: zápisy bez signálu se uloží do fronty a odešlou se, až bude síť */
+const QK='kosik-q',QQ=()=>{try{return JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){return[]}},QS=q=>{try{localStorage.setItem(QK,JSON.stringify(q))}catch(e){}offUI()};
+const RF=window.fetch.bind(window);
+function enq(url,m,o){const h={};new Headers(o&&o.headers||{}).forEach((v,k)=>{if(k!='authorization')h[k]=v});const q=QQ();q.push({u:url,m,h,b:o&&typeof o.body=='string'?o.body:null,uid:me&&me.id});QS(q);return new Response(null,{status:m=='POST'?201:204})}
+async function oFetch(input,o){const url=typeof input=='string'?input:input.url,m=((o&&o.method)||'GET').toUpperCase(),w=url.includes('/rest/v1/')&&m!='GET'&&m!='HEAD';
+ if(w&&(QQ().some(x=>!me||x.uid==me.id)||!navigator.onLine))return enq(url,m,o);
+ try{return await RF(input,o)}catch(e){if(w)return enq(url,m,o);throw e}}
+const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG',{global:{fetch:oFetch}});
+let QF=null;function flushQ(){return QF||(QF=(async()=>{let n=0;try{while(navigator.onLine&&me){const q=QQ(),qi=q.findIndex(x=>x.uid==me.id);if(qi<0)break;const it=q[qi];const{data}=await sb.auth.getSession();const tk=data&&data.session&&data.session.access_token;if(!tk)break;
+  let r;try{r=await RF(it.u,{method:it.m,headers:Object.assign({},it.h,{authorization:'Bearer '+tk}),body:it.b})}catch(e){break}
+  if(r.status==401){try{await sb.auth.refreshSession()}catch(e){}break}
+  const q2=QQ(),k=q2.findIndex(x=>x.uid==me.id);if(k>=0)q2.splice(k,1);QS(q2);n++}}finally{QF=null}if(n&&me&&!QQ().some(x=>x.uid==me.id))load();return n})())}
+function offUI(){const b=document.getElementById('offb');if(!b)return;const n=QQ().filter(x=>me&&x.uid==me.id).length,off=!navigator.onLine;b.classList.toggle('hide',!off&&!n);b.textContent=off?'📴 Offline':'⏳ '+n;b.title=n?'Neodeslané změny: '+n:''}
+addEventListener('online',()=>{offUI();flushQ()});addEventListener('offline',offUI);setInterval(()=>{if(QQ().length)flushQ()},30000);
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -339,20 +353,25 @@ function newpw(){$('#app').classList.add('hide');$('#lg').innerHTML=`<h2>Nové h
  $('#sp').onclick=async()=>{const p=$('#p1').value;if(p.length<8){msg='Heslo je příliš krátké.';newpw();return}const{error}=await sb.auth.updateUser({password:p});if(error){msg=error.message;newpw()}else{msg='';location.hash='';start()}}}
 async function logout(m){try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,3000))])}catch(e){}
  try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k))}catch(e){}
- if(ch){sb.removeChannel(ch);ch=null}me=null;I=[];H={};msg=m||'';ok='';login()}
+ try{localStorage.removeItem('kosik-cache')}catch(e){}if(ch){sb.removeChannel(ch);ch=null}me=null;I=[];H={};msg=m||'';ok='';login()}
 
 // --- data ---
 const fail=e=>{if(e){toast('Nepodařilo se uložit. Zkontroluj připojení.');load()}};
 let tt;function toast(t){let d=$('.off');if(!d){d=document.createElement('div');d.className='off';document.body.appendChild(d)}d.textContent=t;clearTimeout(tt);tt=setTimeout(()=>d.remove(),4000)}
 let LD=null,FIRST=true;function load(){if(FIRST){FIRST=false;copen=true;cat='potraviny';TAB='kosik';try{localStorage.setItem('kosik-copen','1');localStorage.setItem('kosik-tab','kosik')}catch(_){}}return LD||(LD=load0().finally(()=>LD=null))}
 let OWN={};const own=u=>!u||!me||u==me.id?'':((OWN[u]&&(OWN[u].full_name||OWN[u].email))||'jiný uživatel');
-async function load0(){const[a,b,p,tr,ls,cg,pf,stq]=await Promise.all([sb.from('shop_items').select('*'),sb.from('shop_history').select('*'),sb.from('profiles').select('*').eq('id',me.id).maybeSingle(),sb.from('shop_trips').select('*').order('finished_at',{ascending:false}).limit(100),sb.from('shop_lists').select('*').order('created_at'),sb.from('shop_catalog').select('*'),sb.from('profiles').select('id,full_name,email'),sb.from('shop_stores').select('*').order('created_at')]);OWN={};[].concat(pf.data||[]).forEach(x=>OWN[x.id]=x);if(stq&&!stq.error)ST=stq.data||[];P=p.data;T=tr.data||[];L=ls.data||[];CO={};(cg.data||[]).forEach(o=>CO[o.key]=o);applyCat();
+async function load0(){if(navigator.onLine&&QQ().some(x=>x.uid==me.id))await flushQ();const[a,b,p,tr,ls,cg,pf,stq]=await Promise.all([sb.from('shop_items').select('*'),sb.from('shop_history').select('*'),sb.from('profiles').select('*').eq('id',me.id).maybeSingle(),sb.from('shop_trips').select('*').order('finished_at',{ascending:false}).limit(100),sb.from('shop_lists').select('*').order('created_at'),sb.from('shop_catalog').select('*'),sb.from('profiles').select('id,full_name,email'),sb.from('shop_stores').select('*').order('created_at')]);const netErr=a.error&&(!navigator.onLine||!a.status||/fetch|network|load failed/i.test(a.error.message||''));
+ if(netErr){const c=cacheGet();if(c){({L,I,H,T,P,OWN,CO,ST}=c);applyCat();if(!L.find(x=>x.id==cur)&&L.length)setCur(L[0].id);showApp();offUI();toast('Bez připojení: zobrazuji uložený košík. Změny se odešlou, až bude signál.');return}}
+ OWN={};[].concat(pf.data||[]).forEach(x=>OWN[x.id]=x);if(stq&&!stq.error)ST=stq.data||[];P=p.data;T=tr.data||[];L=ls.data||[];CO={};(cg.data||[]).forEach(o=>CO[o.key]=o);applyCat();
  if(a.error&&a.error.status==401)return logout();
  I=a.data||[];H={};(b.data||[]).forEach(x=>H[x.key]=x);
  if(!L.length&&!ls.error){const x=mkList(DN());const r=await sb.from('shop_lists').insert(x);if(!r.error)L=[x]}
  if(!L.find(x=>x.id==cur)&&L.length)setCur(L[0].id);
  const orph=I.filter(i=>!i.list_id);if(orph.length&&cur){orph.forEach(i=>i.list_id=cur);sb.from('shop_items').update({list_id:cur}).in('id',orph.map(i=>i.id)).then(()=>{})}
- $('#lg').innerHTML='';$('#app').classList.remove('hide');$('#out').classList.remove('hide');$('#acc').classList.remove('hide');$('#nav').classList.remove('hide');$('#adm').classList.add('hide');go(TAB);if(SHOP)shopMode(true);live()}
+ showApp();live()}
+function showApp(){$('#lg').innerHTML='';$('#app').classList.remove('hide');$('#out').classList.remove('hide');$('#acc').classList.remove('hide');$('#nav').classList.remove('hide');$('#adm').classList.add('hide');go(TAB);if(SHOP)shopMode(true)}
+const CK='kosik-cache';function cacheGet(){try{const c=JSON.parse(localStorage.getItem(CK)||'null');return c&&me&&c.uid==me.id?c:null}catch(e){return null}}
+let CT;function cacheSave(){clearTimeout(CT);CT=setTimeout(()=>{if(!me)return;try{localStorage.setItem(CK,JSON.stringify({uid:me.id,L,I,H,T,P,OWN,CO,ST}))}catch(e){}},400)}
 function live(){if(ch)return;ch=sb.channel('shop').on('postgres_changes',{event:'*',schema:'public',table:'shop_items'},p=>{
   if(p.eventType=='DELETE')I=I.filter(x=>x.id!=p.old.id);else{const i=I.findIndex(x=>x.id==p.new.id);if(i<0)I.push(p.new);else I[i]=p.new}render()})
  .on('postgres_changes',{event:'*',schema:'public',table:'shop_lists'},p=>{if(p.eventType=='DELETE'){L=L.filter(x=>x.id!=p.old.id);I=I.filter(x=>x.list_id!=p.old.id);if(cur==p.old.id&&L.length)setCur(L[0].id)}else{const i=L.findIndex(x=>x.id==p.new.id);if(i<0)L.push(p.new);else L[i]=p.new}render()}).subscribe()}
@@ -462,7 +481,7 @@ function renderCat(){const ce=CE();{const hh=$('#pchint');if(hh)hh.classList.tog
  if(!q&&ce)h+=`<button class="btn lnk" id="pcreset" style="margin-top:14px">↺ Obnovit výchozí sortiment</button>`;if(!ce)h=`<div class="mut" style="font-size:12px;margin:2px 2px 10px">Nové zboží můžeš přidávat. Měnit a mazat sortiment může jen ten, komu to povolí správce.</div>`+h;
  $('#pcl').innerHTML=h}
 
-function render(){
+function render(){cacheSave();
  if(QE&&!IL().some(i=>i.id==QE))QE=null;
  if(SHOP)renderShop();
  {const C=CL(),O=L.filter(l=>l.id!=cur),nn=id=>I.filter(i=>i.list_id==id&&!i.done).length;
