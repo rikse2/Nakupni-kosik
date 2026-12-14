@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="cs"><head><meta charset="utf-8"><title>Nákupní košík</title>
+<html class="m mw" lang="cs"><head><meta charset="utf-8"><title>Nákupní košík</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f7a3e">
 <link rel="manifest" href="manifest.json">
@@ -161,6 +161,40 @@ header .ttl{flex:none}.who{flex:1;min-width:0;font-size:12px;font-weight:700;opa
 .ued{display:block;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:0 0 8px;text-align:left}.ued label{display:block;margin:8px 0 3px;font-size:13px;font-weight:700}.ued label:first-child{margin-top:0}.ued input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;height:38px;padding:0 10px;text-align:left;font-size:16px!important}
 .ued .ckl{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-weight:600;font-size:14px;cursor:pointer}.ued .ckl input{flex:none;width:20px!important;height:20px!important;margin:0;accent-color:var(--pri)}
 .ued .lrow{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+/* moderní vzhled  */
+html.m{--bg:oklch(0.975 0.005 150);--bd:oklch(0.91 0.008 150);--inp:oklch(0.8 0.012 150);--pri:oklch(0.55 0.13 152);--ok:oklch(0.55 0.13 152);--food:oklch(0.58 0.13 150);--foodb:oklch(0.96 0.03 150);--drog:oklch(0.56 0.13 250);--drogb:oklch(0.96 0.025 250);--oth:oklch(0.66 0.14 65);--othb:oklch(0.97 0.035 80);--sh:0 1px 2px oklch(0.25 0.02 150/5%),0 10px 30px -18px oklch(0.25 0.03 150/25%)}
+html.m[data-theme=dark]{--bg:oklch(0.17 0.015 160);--card:oklch(0.22 0.015 160);--bd:oklch(1 0 0/9%);--foodb:oklch(0.3 0.05 150);--drogb:oklch(0.3 0.05 250);--othb:oklch(0.32 0.05 75)}
+html.m .card{border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh);padding:12px}
+html.m input,html.m select,html.m #lsel,html.m .qed input{border-width:1px!important;border-color:var(--bd)!important;background-color:var(--bg)}
+html.m input:focus,html.m select:focus{outline:2px solid color-mix(in oklch,var(--pri) 40%,transparent);outline-offset:0;border-color:var(--pri)!important}
+html.m .btn,html.m #f .addb{border-radius:12px;box-shadow:0 4px 12px -6px color-mix(in oklch,var(--pri) 70%,transparent)}
+html.m .sbtn.lnk2{border:1px solid var(--bd)!important;background:var(--card);box-shadow:0 1px 2px oklch(0 0 0/5%)}
+html.m .cats button,html.m .flt button,html.m #catl .lists button,html.m .chip,html.m .units button,html.m .it .q{border-width:1px!important;border-radius:999px!important}
+html.m .cats button.on[data-c=potraviny],html.m .flt button.on[data-c=potraviny]{background:var(--food)!important;border-color:var(--food)!important;color:#fff!important}
+html.m .cats button.on[data-c=drogerie],html.m .flt button.on[data-c=drogerie]{background:var(--drog)!important;border-color:var(--drog)!important;color:#fff!important}
+html.m .cats button.on[data-c=ostatni],html.m .flt button.on[data-c=ostatni]{background:var(--oth)!important;border-color:var(--oth)!important;color:#fff!important}
+html.m .flt button.on[data-c=vse]{background:var(--tx)!important;border-color:var(--tx)!important;color:var(--card)!important}
+html.m .chip.in{background:var(--c)!important;border-color:var(--c)!important;color:#fff!important}
+html.m .units button.on{background:var(--pri)!important;border-color:var(--pri)!important;color:#fff!important}
+html.m .sgrp{border:1px solid var(--bd);border-left:4px solid var(--c);border-radius:14px;box-shadow:none}
+html.m .sgh{background:color-mix(in oklch,var(--cb) 80%,var(--card));font-size:13px;letter-spacing:.01em}
+html.m .sgn{background:var(--c);color:#fff}
+html.m .box{border:1.5px solid var(--inp);border-radius:7px}
+html.m .it.done .box{background:var(--ok);border-color:var(--ok)}
+html.m .tg{border:1px dashed var(--inp)!important;border-radius:999px!important}
+html.m .tg.on{background:oklch(0.55 0.14 145)!important;border:1px solid oklch(0.55 0.14 145)!important;color:#fff!important}
+html.m .it .q.q0{border-style:dashed!important}
+html.m .it .q:not(.q0){background:var(--okb);border-color:color-mix(in oklch,var(--ok) 40%,var(--bd))!important;color:var(--tx);font-weight:800}
+html.m .it .x{border-radius:999px;background:transparent;color:var(--mut)}
+html.m #catl{border-radius:18px}
+html.m nav{border-radius:20px 20px 0 0;box-shadow:0 -8px 24px -16px oklch(0 0 0/40%)}
+html.m nav button.on{border-radius:14px}
+html.m header{border-radius:0 0 22px 22px}
+html.m #shopgo{border-radius:16px}
+/* varianta bílá lišta */
+html.mw header{background:var(--card);color:var(--tx);box-shadow:0 1px 0 var(--bd),0 8px 20px -18px oklch(0 0 0/40%)}
+html.mw header button{background:var(--bg)!important;color:var(--tx)!important;border:1px solid var(--bd)!important}
+html.mw nav{background:var(--card);border-top:1px solid var(--bd)}html.mw nav button{color:var(--mut)}html.mw nav button.on{background:var(--pri);color:#fff}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span id="who" class="who"></span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
@@ -191,7 +225,7 @@ header .ttl{flex:none}.who{flex:1;min-width:0;font-size:12px;font-weight:700;opa
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214085752';
+const VER='20261214090049';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
