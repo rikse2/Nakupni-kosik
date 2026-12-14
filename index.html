@@ -223,6 +223,8 @@ html.mw nav button.on{background:oklch(0.93 0.06 150)!important;color:oklch(0.38
 html.mw[data-theme=dark] nav button.on{background:oklch(0.32 0.07 152)!important;color:#fff!important}
 html.mw nav button{font-size:23px}
 html.m #f #nm{border:1.5px solid color-mix(in oklch,var(--pri) 55%,var(--bd))!important;background:var(--card)!important}html.m #f #nm:focus{border-color:var(--pri)!important}
+#catl.k-potraviny{--c:oklch(0.5 0.12 150);--cb:oklch(0.95 0.04 150)}#catl.k-drogerie{--c:oklch(0.5 0.13 250);--cb:oklch(0.95 0.03 250)}#catl.k-ostatni{--c:oklch(0.6 0.14 60);--cb:oklch(0.96 0.045 75)}
+[data-theme=dark] #catl.k-potraviny{--cb:oklch(0.3 0.05 150)}[data-theme=dark] #catl.k-drogerie{--cb:oklch(0.3 0.05 250)}[data-theme=dark] #catl.k-ostatni{--cb:oklch(0.32 0.05 70)}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span id="who" class="who"></span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
@@ -253,7 +255,7 @@ html.m #f #nm{border:1.5px solid color-mix(in oklch,var(--pri) 55%,var(--bd))!im
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214103033';
+const VER='20261214104131';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -438,7 +440,7 @@ function render(){
  const sl=$('#sec');sl.classList.toggle('hide',copen);if(SC[CSEC[cat]]!=cat)CSEC[cat]=SX(cat)[0].s;const csec=CSEC[cat];sl.style.borderColor=COL[cat];sl.style.background=`var(--${cat=='potraviny'?'foodb':cat=='drogerie'?'drogb':'othb'})`;sl.innerHTML=SX(cat).map(x=>`<option value="${x.s}"${x.s==csec?' selected':''}>${x.l}</option>`).join('');
  const onl=new Set(IL().filter(i=>!i.done).map(i=>norm(i.name))),CS=SECS.find(x=>x.s==csec);
  const extra=Object.values(H).filter(v=>v.cat==cat&&secOf(v.name,cat,v.sec)==CS.s&&!PS[v.key]).map(v=>v.name);
- $('#catl').innerHTML=`<button class="ctog" id="ctog"><span>📋 Nabídka: ${CATS.find(x=>x.c==cat).l.replace(/^\S+ /,'')}</span><span>${copen?'▲':'▼'}</span></button>`+(copen?`<div class="lists g-${cat}">${SX(cat).map(x=>`<button data-cs="${x.s}" class="${x.s==CS.s?'on':''}">${x.l}</button>`).join('')}</div><div class="cbox g-${cat}"><div class="sgh"><span>${CS.l}</span></div><div class="chips">${[...CS.p,...extra].map(n=>{const o=onl.has(norm(n)),cu=!PS[norm(n)];return `<button class="chip${o?' in':''}${cu?' cu':''}" data-p="${esc(n)}">${esc(n)}</button>`}).join('')||'<span class="mut">Zatím prázdné. Sem se přidá všechno, co do tohoto oddělení zařadíš.</span>'}</div></div><div class="mut" style="margin-top:8px">Klepnutím přidáš na seznam, dalším klepnutím zase odebereš.${extra.length?' Vlastní položky (s tečkou) odebereš z nabídky podržením.':''}</div>`:'');
+ $('#catl').className='card k-'+cat;$('#catl').innerHTML=`<button class="ctog" id="ctog"><span>📋 Nabídka: ${CATS.find(x=>x.c==cat).l.replace(/^\S+ /,'')}</span><span>${copen?'▲':'▼'}</span></button>`+(copen?`<div class="lists g-${cat}">${SX(cat).map(x=>`<button data-cs="${x.s}" class="${x.s==CS.s?'on':''}">${x.l}</button>`).join('')}</div><div class="cbox g-${cat}"><div class="sgh"><span>${CS.l}</span></div><div class="chips">${[...CS.p,...extra].map(n=>{const o=onl.has(norm(n)),cu=!PS[norm(n)];return `<button class="chip${o?' in':''}${cu?' cu':''}" data-p="${esc(n)}">${esc(n)}</button>`}).join('')||'<span class="mut">Zatím prázdné. Sem se přidá všechno, co do tohoto oddělení zařadíš.</span>'}</div></div><div class="mut" style="margin-top:8px">Klepnutím přidáš na seznam, dalším klepnutím zase odebereš.${extra.length?' Vlastní položky (s tečkou) odebereš z nabídky podržením.':''}</div>`:'');
  {const o=$('#catl .lists button.on');if(o){const L=o.parentNode;L.scrollLeft=o.offsetLeft-L.offsetLeft-(L.clientWidth-o.offsetWidth)/2}}
  $('#cats').innerHTML=CATS.map(x=>`<button type="button" data-c="${x.c}" class="${x.c==cat?'on':''}"><span class="ci">${x.l.split(' ')[0]}</span><span class="cl">${x.l.replace(/^\S+ /,'')}</span></button>`).join('');
  const cnt=c=>IL().filter(i=>!i.done&&(c=='vse'||i.cat==c)).length;
