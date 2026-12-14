@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="m mw lt" lang="cs"><head><meta charset="utf-8"><title>Nákupní košík</title>
+<html class="m mw lt sb" lang="cs"><head><meta charset="utf-8"><title>Nákupní košík</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f7a3e">
 <link rel="manifest" href="manifest.json">
@@ -239,7 +239,7 @@ html.sb header,html.sb nav{box-shadow:0 0 0 1px var(--bd)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214090303';
+const VER='20261214090359';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
