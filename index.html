@@ -173,7 +173,7 @@ input,select,textarea{font-size:16px!important}.qed input{font-size:16px!importa
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214080750';
+const VER='20261214081118';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -238,7 +238,7 @@ async function logout(){try{await Promise.race([sb.auth.signOut({scope:'local'})
 // --- data ---
 const fail=e=>{if(e){toast('Nepodařilo se uložit. Zkontroluj připojení.');load()}};
 let tt;function toast(t){let d=$('.off');if(!d){d=document.createElement('div');d.className='off';document.body.appendChild(d)}d.textContent=t;clearTimeout(tt);tt=setTimeout(()=>d.remove(),4000)}
-let LD=null;function load(){return LD||(LD=load0().finally(()=>LD=null))}
+let LD=null,FIRST=true;function load(){if(FIRST){FIRST=false;copen=true;cat='potraviny';TAB='kosik';try{localStorage.setItem('kosik-copen','1');localStorage.setItem('kosik-tab','kosik')}catch(_){}}return LD||(LD=load0().finally(()=>LD=null))}
 async function load0(){const[a,b,p,tr,ls]=await Promise.all([sb.from('shop_items').select('*'),sb.from('shop_history').select('*'),sb.from('profiles').select('*').eq('id',me.id).maybeSingle(),sb.from('shop_trips').select('*').order('finished_at',{ascending:false}).limit(100),sb.from('shop_lists').select('*').order('created_at')]);P=p.data;T=tr.data||[];L=ls.data||[];
  if(a.error&&a.error.status==401)return logout();
  I=a.data||[];H={};(b.data||[]).forEach(x=>H[x.key]=x);
@@ -424,6 +424,6 @@ const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t=='da
 const thmBtn=()=>{$('#thm').textContent=isDark()?'☀️':'🌙'};thmBtn();
 $('#thm').onclick=()=>{const n=isDark()?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}thmBtn()};
 async function start(){const{data}=await sb.auth.getSession();me=data.session?data.session.user:null;if(me)load();else login()}
-sb.auth.onAuthStateChange((ev,s)=>{if(ev=='PASSWORD_RECOVERY'){me=s.user;newpw()}else if(ev=='SIGNED_OUT'){me=null;start()}else if(ev=='SIGNED_IN'&&!me){me=s.user;msg=ok='';load()}});
+sb.auth.onAuthStateChange((ev,s)=>{if(ev=='PASSWORD_RECOVERY'){me=s.user;newpw()}else if(ev=='SIGNED_OUT'){me=null;FIRST=true;start()}else if(ev=='SIGNED_IN'&&!me){me=s.user;msg=ok='';load()}});
 start();
 </script></body></html>
