@@ -248,9 +248,9 @@ html.m #f #nm{border:1.5px solid color-mix(in oklch,var(--pri) 55%,var(--bd))!im
 .est{color:var(--mut);font-style:italic;opacity:.85}
 .pcp{flex:none;display:inline-flex;align-items:center;gap:4px;margin-left:6px}.pcpr{width:64px;height:34px;font-size:16px!important;text-align:right;padding:2px 8px;border:1px solid var(--bd);border-radius:9px;background:var(--bg)}.pcu{font-size:11px;color:var(--mut);min-width:34px}.pcro{font-size:13px;color:var(--mut)}
 .seg{display:flex;gap:6px}.seg button{flex:1;font:inherit;font-weight:700;padding:9px 4px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:inherit}.seg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}html[data-fs="s"] input,html[data-fs="s"] select,html[data-fs="s"] textarea{font-size:18px!important}
-html[data-fs="s"] #shop{zoom:1.111111}html[data-fs="m"] #shop{zoom:.892857}html[data-fs="l"] #shop{zoom:.769231}html[data-fs="s"] header,html[data-fs="s"] nav{zoom:1.055556}html[data-fs="m"] header,html[data-fs="m"] nav{zoom:.9375}html[data-fs="l"] header,html[data-fs="l"] nav{zoom:.861538}.spt{font-weight:800;margin-top:2px}.hide{display:none!important}
+html[data-fs="s"] #shop{zoom:1.111111}html[data-fs="m"] #shop{zoom:.892857}html[data-fs="l"] #shop{zoom:.769231}html[data-fs="s"] header,html[data-fs="s"] nav{zoom:1.111111}html[data-fs="m"] header,html[data-fs="m"] nav{zoom:.892857}html[data-fs="l"] header,html[data-fs="l"] nav{zoom:.769231}header button#fsb{font-size:17px!important;font-weight:800;min-width:42px;border:2px solid #fff!important;background:oklch(1 0 0/28%)!important;box-shadow:0 2px 6px oklch(0 0 0/25%)}.spt{font-weight:800;margin-top:2px}.hide{display:none!important}
 </style></head><body>
-<header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span id="who" class="who"></span><span id="offb" class="offb hide"></span><span style="display:flex;gap:6px"><button id="fsb" aria-label="Velikost písma" title="Velikost písma" style="font-weight:800;letter-spacing:-.5px">Aa</button><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
+<header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span id="who" class="who"></span><span id="offb" class="offb hide"></span><span style="display:flex;gap:6px"><button id="fsb" aria-label="Velikost písma" title="Velikost písma" style="letter-spacing:-.5px">Aa</button><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
 <div id="shop" class="hide"></div>
 <main>
  <div id="lg"></div>
@@ -294,7 +294,7 @@ let QF=null;function flushQ(){return QF||(QF=(async()=>{let n=0;try{while(naviga
 function offUI(){const b=document.getElementById('offb');if(!b)return;const n=QQ().filter(x=>me&&x.uid==me.id).length,off=!navigator.onLine;b.classList.toggle('hide',!off&&!n);b.textContent=off?'📴 Offline':'⏳ '+n;b.title=n?'Neodeslané změny: '+n:''}
 addEventListener('online',()=>{offUI();flushQ()});addEventListener('offline',offUI);setInterval(()=>{if(QQ().length)flushQ()},30000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-const VER='20261214152608';
+const VER='20261214152938';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
