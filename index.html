@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Košík">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
@@ -243,7 +243,7 @@ html.mw header{background:#2f7a3e!important;background-image:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214091114';
+const VER='20261214101311';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -517,7 +517,7 @@ $('#qov').onclick=()=>{QE=null;render()};
 async function fn(b){const{data,error}=await sb.functions.invoke('admin-users',{body:b});if(error){let m='Chyba serveru.';try{m=(await error.context.json()).error||m}catch(e){}throw new Error(m)}return data}
 async function account(){const A=$('#adm');$('#app').classList.add('hide');$('#pl').classList.add('hide');$('#ph').classList.add('hide');$('#pc').classList.add('hide');document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('on'));A.classList.remove('hide');const isA=P&&P.role=='admin';
  if(isA){try{U=(await fn({action:'list'})).users||[]}catch(e){msg=e.message}}
- A.innerHTML=`<h2>Účet</h2><div class="card"><div class="mut">Přihlášen(a) jako</div><b>${esc(me.email)}</b><label>Nové heslo (min. 8 znaků)</label><input id="mp" type="password" autocomplete="new-password"><button class="btn" id="mps">Změnit heslo</button></div>`+
+ A.innerHTML=`<h2>Účet</h2><div class="mut" style="font-size:11px;margin:-6px 0 8px">Verze aplikace ${VER.slice(6,8)+'.'+VER.slice(4,6)+'. '+VER.slice(8,10)+':'+VER.slice(10,12)}</div><div class="card"><div class="mut">Přihlášen(a) jako</div><b>${esc(me.email)}</b><label>Nové heslo (min. 8 znaků)</label><input id="mp" type="password" autocomplete="new-password"><button class="btn" id="mps">Změnit heslo</button></div>`+
  (isA?`<h2>Účty</h2><div class="card">${U.map(u=>`<div class="it"><span style="flex:1;min-width:0;padding:6px 0"><b class="nm" style="display:block">${esc(u.full_name||u.email)}${u.role=='admin'?' · správce':''}${u.id==me.id?' (já)':''}</b><span class="mut">${esc(u.email)}</span></span><button class="sbtn lnk2" data-ue="${u.id}">✏️ Upravit</button></div>${UE==u.id?`<div class="ued"><label style="margin-top:0">Jméno</label><input id="en" value="${esc(u.full_name)}"><label>E-mail</label><input id="ee" type="email" autocapitalize="none" value="${esc(u.email)}"><label>Nové heslo <span class="mut">(nech prázdné, když ho neměníš)</span></label><input id="ep" type="text" autocomplete="off"><label class="ckl"><input id="er" type="checkbox"${u.role=='admin'?' checked':''}${u.id==me.id?' disabled':''}> Správce</label><label class="ckl"><input id="esa" type="checkbox"${u.share_admin?' checked':''}> Sdílet košíky a historii se správcem</label><label class="ckl"><input id="esl" type="checkbox"${u.share_all?' checked':''}> Sdílet košíky a historii s ostatními uživateli</label><div class="lrow"><button class="sbtn" id="esave" style="flex:1">Uložit</button><button class="sbtn lnk2" id="ecan">Zrušit</button>${u.id!=me.id?`<button class="x" data-ud="${u.id}" style="width:auto;padding:0 10px" aria-label="Smazat účet">Smazat</button>`:''}</div></div>`:''}`).join('')}</div>
  <div class="card"><h3>Nový účet</h3><label>Jméno</label><input id="nn"><label>E-mail</label><input id="ne" type="email" autocapitalize="none"><label>Heslo (min. 8 znaků)</label><input id="np" type="text" autocomplete="off"><label><input id="nr" type="checkbox" style="width:auto;height:auto"> Správce</label><button class="btn" id="nadd">Založit účet</button></div>`:'')+
  `<div class="err">${esc(msg)}</div><div class="ok2">${esc(ok)}</div><button class="btn lnk" id="bk">← Zpět na seznam</button>`;msg=ok='';
