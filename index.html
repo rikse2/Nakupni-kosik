@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><title>Nákupní košík</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f7a3e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Košík">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{--bg:oklch(0.975 0.008 95);--card:#fff;--tx:oklch(0.22 0.03 150);--mut:oklch(0.46 0.025 150);--pri:oklch(0.5 0.12 148);--ok:oklch(0.47 0.13 150);--okb:oklch(0.95 0.05 150);--bad:oklch(0.5 0.2 27);--badb:oklch(0.95 0.035 27);--bd:oklch(0.89 0.012 95);--inp:oklch(0.82 0.015 95);--food:oklch(0.55 0.14 145);--foodb:oklch(0.95 0.045 145);--drog:oklch(0.55 0.14 250);--drogb:oklch(0.945 0.03 250);--oth:oklch(0.65 0.14 70);--othb:oklch(0.955 0.05 85);--sh:0 1px 2px oklch(0.3 0.03 150/6%),0 8px 24px -12px oklch(0.3 0.03 150/18%)}
+:root{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:oklch(0.15 0.03 160);--card:oklch(0.22 0.03 160);--tx:oklch(0.97 0.005 150);--mut:oklch(0.72 0.03 150);--pri:oklch(0.52 0.11 148);--okb:oklch(0.28 0.06 150);--bad:oklch(0.74 0.17 25);--badb:oklch(0.28 0.07 25);--bd:oklch(1 0 0/12%);--inp:oklch(1 0 0/20%);--foodb:oklch(0.28 0.06 145);--drogb:oklch(0.28 0.05 250);--othb:oklch(0.3 0.05 80);--sh:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:oklch(0.15 0.03 160);--card:oklch(0.22 0.03 160);--tx:oklch(0.97 0.005 150);--mut:oklch(0.72 0.03 150);--pri:oklch(0.52 0.11 148);--okb:oklch(0.28 0.06 150);--bad:oklch(0.74 0.17 25);--badb:oklch(0.28 0.07 25);--bd:oklch(1 0 0/12%);--inp:oklch(1 0 0/20%);--foodb:oklch(0.28 0.06 145);--drogb:oklch(0.28 0.05 250);--othb:oklch(0.3 0.05 80);--sh:none}}
+body{margin:0;background:var(--bg);color:var(--tx);font:18px/1.4 Manrope,system-ui,sans-serif;padding-bottom:40px;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:30;box-shadow:0 2px 10px oklch(0.2 0.03 150/18%);background:var(--pri);color:#fff;padding:12px 16px;font-size:18px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:max(12px,env(safe-area-inset-top))}
+header button{min-width:44px;background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:15px;font-weight:700}
+main{padding:12px 16px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
+.mut{color:var(--mut);font-size:15px}
+input{width:100%;box-sizing:border-box;font:inherit;font-size:20px;height:56px;padding:10px 12px;border:2px solid var(--inp);border-radius:16px;background:var(--card);color:var(--tx)}input:focus{outline:0;border-color:var(--pri)}
+.addrow{display:grid;grid-template-columns:1fr 5.5rem;gap:8px}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.cats button,.flt button{font:inherit;font-size:15px;white-space:nowrap;font-weight:800;padding:10px 4px;border:2px solid var(--bd);background:var(--bg);color:var(--mut);border-radius:14px}
+.cats button.on[data-c=potraviny],.flt button.on[data-c=potraviny]{border-color:var(--food);background:var(--foodb);color:var(--tx)}
+.cats button.on[data-c=drogerie],.flt button.on[data-c=drogerie]{border-color:var(--drog);background:var(--drogb);color:var(--tx)}
+.cats button.on[data-c=ostatni],.flt button.on[data-c=ostatni]{border-color:var(--oth);background:var(--othb);color:var(--tx)}
+.flt button.on[data-c=vse]{border-color:var(--pri);background:var(--pri);color:#fff}
+.btn{width:100%;font:inherit;font-size:20px;font-weight:800;padding:14px;margin-top:10px;border:0;border-radius:16px;background:var(--pri);color:#fff}
+.btn.sec{background:transparent;color:var(--bad);border:2px solid var(--bad);font-size:17px;padding:10px}
+.flt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}.flt button{font-size:14px;padding:8px 2px}
+.psep{font-size:13px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px;padding-left:8px;border-left:4px solid}
+.psep:first-child{margin-top:0}
+.it{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd)}.it:last-child{border:0}
+.ck{flex:1;min-width:0;display:flex;align-items:center;gap:12px;background:none;border:0;padding:8px 0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.box{flex:0 0 auto;width:30px;height:30px;border-radius:9px;border:2px solid var(--inp);display:grid;place-items:center;font-size:18px;color:#fff}
+.it.done .box{background:var(--ok);border-color:var(--ok)}
+.nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.it.done .nm{text-decoration:line-through;color:var(--mut);font-weight:600}
+.q{flex:0 0 auto;font-size:15px;font-weight:700;color:var(--mut);background:var(--bg);border-radius:8px;padding:2px 8px}
+.x{flex:0 0 auto;background:var(--badb);color:var(--bad);border:0;border-radius:10px;width:40px;height:38px;font-size:18px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{font:inherit;font-size:15px;font-weight:700;padding:6px 12px;border-radius:99px;border:2px solid var(--bd);background:var(--bg);color:var(--tx)}.chip::before{content:'+ ';color:var(--pri);font-weight:800}
+.empty{text-align:center;padding:18px 0}.empty b{display:block;font-size:44px}
+h3{font-size:18px;margin:0 0 4px}h2{font-size:24px;margin:8px 0 12px}label{display:block;font-weight:700;margin:12px 0 4px}label:first-child{margin-top:0}.err{color:var(--bad);font-weight:700;margin-top:8px}.ok2{color:var(--ok);font-weight:700;margin-top:8px}.btn.lnk{background:transparent;color:var(--pri);border:2px solid var(--pri);font-size:17px;padding:10px}.off{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--bad);color:#fff;font-weight:700;font-size:15px;padding:8px 14px;border-radius:99px}
+.hide{display:none!important}
+</style></head><body>
+<header><span>🛒 Nákupní košík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="out" class="hide">Odhlásit</button></span></header>
+<main>
+ <div id="lg"></div>
+ <div id="app" class="hide">
+ <div class="card">
+  <form id="f" autocomplete="off">
+   <div class="addrow"><input id="nm" placeholder="Co koupit…" list="sug" enterkeyhint="done" aria-label="Položka"><input id="qt" placeholder="Kolik" aria-label="Množství"></div>
+   <datalist id="sug"></datalist>
+   <div class="cats" id="cats"></div>
+   <button class="btn" type="submit">Přidat na seznam</button>
+  </form>
+ </div>
+ <div class="flt" id="flt"></div>
+ <div class="card" id="list"></div>
+ <div class="card hide" id="often"><h3>Často kupuješ</h3><div class="mut">Klepnutím přidáš zpátky na seznam.</div><div class="chips" id="chips"></div></div>
+ </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const sb=supabase.createClient('https://acadpgupirgepvtbnklf.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFjYWRwZ3VwaXJnZXB2dGJua2xmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODc5MjksImV4cCI6MjExMjY2MzkyOX0.M6k0aK0zJC8uCr8qN-fE3nK3uUBGfIJAvDYo5CvlYeg');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS=[{c:'potraviny',l:'🥦 Potraviny'},{c:'drogerie',l:'🧴 Drogerie'},{c:'ostatni',l:'📦 Ostatní'}];
+const COL={potraviny:'var(--food)',drogerie:'var(--drog)',ostatni:'var(--oth)'};
+let me=null,I=[],H={},cat='potraviny',flt='vse',msg='',ok='',ch=null;
+const norm=s=>s.trim().toLocaleLowerCase('cs');
+const ts=x=>x?Date.parse(x):0;
+
+// --- přihlášení (stejně jako Energie) ---
+function login(){$('#app').classList.add('hide');$('#out').classList.add('hide');
+ $('#lg').innerHTML=`<h2>Přihlášení</h2><form class="card" id="lf" method="post" action="#" autocomplete="on"><label for="em">E-mail</label><input id="em" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email"><label for="pw">Heslo</label><input id="pw" name="password" type="password" autocomplete="current-password"><div class="err">${esc(msg)}</div><div class="ok2">${esc(ok)}</div><button class="btn" id="go" type="submit">Přihlásit se</button><button class="btn lnk" id="fg" type="button">Zapomenuté heslo</button><p class="mut" style="margin:12px 0 0">Přihlas se stejným e-mailem a heslem jako do aplikace Energie.</p></form>`;
+ $('#lf').onsubmit=async e=>{e.preventDefault();const em=$('#em').value.trim(),{error}=await sb.auth.signInWithPassword({email:em,password:$('#pw').value});
+  if(error){msg='Špatný e-mail nebo heslo.';ok='';try{await sb.functions.invoke('log-login',{body:{email:em,success:false}})}catch(x){}login()}else{try{sb.functions.invoke('log-login',{body:{success:true}})}catch(x){}}};
+ $('#fg').onclick=async()=>{const em=$('#em').value.trim();if(!em){msg='Zadej e-mail.';ok='';login();return}await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});msg='';ok='Odkaz pro nové heslo jsme poslali na e-mail.';login()}}
+function newpw(){$('#app').classList.add('hide');$('#lg').innerHTML=`<h2>Nové heslo</h2><div class="card"><label>Nové heslo (min. 8 znaků)</label><input id="p1" type="password" autocomplete="new-password"><div class="err">${esc(msg)}</div><button class="btn" id="sp">Uložit heslo</button></div>`;
+ $('#sp').onclick=async()=>{const p=$('#p1').value;if(p.length<8){msg='Heslo je příliš krátké.';newpw();return}const{error}=await sb.auth.updateUser({password:p});if(error){msg=error.message;newpw()}else{msg='';location.hash='';start()}}}
+async function logout(){try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,3000))])}catch(e){}
+ try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+ if(ch){sb.removeChannel(ch);ch=null}me=null;I=[];H={};msg=ok='';login()}
+
+// --- data ---
+const fail=e=>{if(e){toast('Nepodařilo se uložit. Zkontroluj připojení.');load()}};
+let tt;function toast(t){let d=$('.off');if(!d){d=document.createElement('div');d.className='off';document.body.appendChild(d)}d.textContent=t;clearTimeout(tt);tt=setTimeout(()=>d.remove(),4000)}
+async function load(){const[a,b]=await Promise.all([sb.from('shop_items').select('*'),sb.from('shop_history').select('*')]);
+ if(a.error&&a.error.status==401)return logout();
+ I=a.data||[];H={};(b.data||[]).forEach(x=>H[x.key]=x);
+ $('#lg').innerHTML='';$('#app').classList.remove('hide');$('#out').classList.remove('hide');render();live()}
+function live(){if(ch)return;ch=sb.channel('shop').on('postgres_changes',{event:'*',schema:'public',table:'shop_items',filter:'user_id=eq.'+me.id},p=>{
+  if(p.eventType=='DELETE')I=I.filter(x=>x.id!=p.old.id);else{const i=I.findIndex(x=>x.id==p.new.id);if(i<0)I.push(p.new);else I[i]=p.new}render()}).subscribe()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)load()});
+
+async function add(name,qty,c){name=name.trim();if(!name)return;const k=norm(name);
+ const ex=I.find(x=>norm(x.name)==k&&!x.done);
+ if(ex){const o={cat:c};if(qty)o.qty=qty;Object.assign(ex,o);render();const{error}=await sb.from('shop_items').update(o).eq('id',ex.id);fail(error)}
+ else{const x={id:crypto.randomUUID(),user_id:me.id,name,qty:qty||'',cat:c,done:false,created_at:new Date().toISOString()};I.push(x);render();const{error}=await sb.from('shop_items').insert(x);fail(error)}
+ const h=H[k]||{key:k,n:0};h.name=name;h.cat=c;h.n++;h.last_at=new Date().toISOString();H[k]=h;render();
+ sb.from('shop_history').upsert({user_id:me.id,key:k,name,cat:c,n:h.n,last_at:h.last_at}).then(()=>{})}
+async function toggle(id){const x=I.find(i=>i.id==id);if(!x)return;x.done=!x.done;x.done_at=x.done?new Date().toISOString():null;render();
+ const{error}=await sb.from('shop_items').update({done:x.done,done_at:x.done_at}).eq('id',id);fail(error)}
+async function del(id){I=I.filter(i=>i.id!=id);render();const{error}=await sb.from('shop_items').delete().eq('id',id);fail(error)}
+async function clearDone(){const ids=I.filter(i=>i.done).map(i=>i.id);I=I.filter(i=>!i.done);render();const{error}=await sb.from('shop_items').delete().in('id',ids);fail(error)}
+
+// --- vykreslení ---
+function row(x){return `<div class="it${x.done?' done':''}"><button class="ck" data-t="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}</span>${x.qty?`<span class="q">${esc(x.qty)}</span>`:''}</button><button class="x" data-d="${x.id}" aria-label="Smazat">×</button></div>`}
+function render(){
+ $('#cats').innerHTML=CATS.map(x=>`<button type="button" data-c="${x.c}" class="${x.c==cat?'on':''}">${x.l}</button>`).join('');
+ const cnt=c=>I.filter(i=>!i.done&&(c=='vse'||i.cat==c)).length;
+ $('#flt').innerHTML=[{c:'vse',l:'Vše'},...CATS].map(x=>`<button data-c="${x.c}" class="${x.c==flt?'on':''}">${x.l.replace(/^\S+ /,'')} (${cnt(x.c)})</button>`).join('');
+ const vis=I.filter(i=>flt=='vse'||i.cat==flt),todo=vis.filter(i=>!i.done),done=vis.filter(i=>i.done).sort((a,b)=>ts(b.done_at)-ts(a.done_at));
+ let h='';
+ if(!todo.length&&!done.length)h=`<div class="empty"><b>🧺</b><span class="mut">Seznam je prázdný. Přidej první položku nahoře.</span></div>`;
+ else{
+  if(!todo.length)h+=`<div class="empty"><b>🎉</b><span class="mut">Vše nakoupeno.</span></div>`;
+  CATS.forEach(k=>{const L=todo.filter(i=>i.cat==k.c).sort((a,b)=>a.name.localeCompare(b.name,'cs'));if(L.length)h+=`<div class="psep" style="border-color:${COL[k.c]}">${k.l.replace(/^\S+ /,'')}</div>`+L.map(row).join('')});
+  if(done.length)h+=`<div class="psep" style="border-color:var(--ok)">V košíku (${done.length})</div>`+done.map(row).join('')+`<button class="btn sec" id="clr">Smazat nakoupené</button>`;
+ }
+ $('#list').innerHTML=h;
+ const on=new Set(I.filter(i=>!i.done).map(i=>norm(i.name)));
+ const F=Object.values(H).filter(v=>!on.has(v.key)).sort((a,b)=>b.n-a.n||ts(b.last_at)-ts(a.last_at)).slice(0,16);
+ $('#often').classList.toggle('hide',!F.length);
+ $('#chips').innerHTML=F.map(v=>`<button class="chip" data-h="${esc(v.key)}">${esc(v.name)}</button>`).join('');
+ $('#sug').innerHTML=Object.values(H).map(v=>`<option value="${esc(v.name)}">`).join('');
+}
+$('#f').onsubmit=e=>{e.preventDefault();add($('#nm').value,$('#qt').value.trim(),cat);$('#nm').value='';$('#qt').value='';$('#nm').focus()};
+$('#nm').oninput=()=>{const h=H[norm($('#nm').value)];if(h&&h.cat!=cat){cat=h.cat;render()}};
+$('#cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;render()}};
+$('#flt').onclick=e=>{const b=e.target.closest('button');if(b){flt=b.dataset.c;if(flt!='vse')cat=flt;render()}};
+$('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)toggle(b.dataset.t);else if(b.dataset.d)del(b.dataset.d);else if(b.id=='clr'){if(!b.dataset.s){b.dataset.s=1;b.textContent='Opravdu smazat?';return}clearDone()}};
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=H[b.dataset.h];if(h)add(h.name,'',h.cat)};
+$('#out').onclick=()=>logout();
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const thmBtn=()=>{$('#thm').textContent=isDark()?'☀️':'🌙'};thmBtn();
+$('#thm').onclick=()=>{const n=isDark()?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}thmBtn()};
+async function start(){const{data}=await sb.auth.getSession();me=data.session?data.session.user:null;if(me)load();else login()}
+sb.auth.onAuthStateChange((ev,s)=>{if(ev=='PASSWORD_RECOVERY'){me=s.user;newpw()}else if(ev=='SIGNED_OUT'){me=null;start()}else if(ev=='SIGNED_IN'&&!me){me=s.user;msg=ok='';load()}});
+start();
+</script></body></html>
