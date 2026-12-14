@@ -270,7 +270,7 @@ html.m #f #nm{border:1.5px solid color-mix(in oklch,var(--pri) 55%,var(--bd))!im
 /* po >10 min nečinnosti (i při zavřené aplikaci) se přihlášení zahodí ještě před startem */
 let IDLEOUT=false;try{const la=+(localStorage.getItem('kosik-la')||0);if(la&&Date.now()-la>10*60e3&&Object.keys(localStorage).some(k=>k.startsWith('sb-'))){Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k));localStorage.removeItem('kosik-la');IDLEOUT=true}}catch(e){}
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214120234';
+const VER='20261214120314';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -386,7 +386,7 @@ async function add(name,qty,c,s0,tg){tg=tg||[];name=name.trim();if(!name)return;
  if(ex){const o={cat:c,sec:sc};if(tg.length)o.tags=[...new Set([...(ex.tags||[]),...tg])];if(qty)o.qty=qty;Object.assign(ex,o);render();const{error}=await sb.from('shop_items').update(o).eq('id',ex.id);fail(error)}
  else{const x={id:crypto.randomUUID(),user_id:me.id,list_id:cur,name,qty:qty||'',cat:c,sec:sc,tags:tg,done:false,created_at:new Date().toISOString()};I.push(x);render();const{error}=await sb.from('shop_items').insert(x);fail(error)}
  const h=H[k]||{key:k,n:0};h.name=name;h.cat=c;h.sec=sc;h.n++;h.last_at=new Date().toISOString();H[k]=h;render();
- sb.from('shop_history').upsert({user_id:me.id,key:k,name,cat:c,sec:sc,n:h.n,last_at:h.last_at}).then(()=>{})}
+ if(me)sb.from('shop_history').upsert({user_id:me.id,key:k,name,cat:c,sec:sc,n:h.n,last_at:h.last_at}).then(()=>{})}
 async function toggle(id){const x=I.find(i=>i.id==id);if(!x)return;x.done=!x.done;x.done_at=x.done?new Date().toISOString():null;render();
  const{error}=await sb.from('shop_items').update({done:x.done,done_at:x.done_at}).eq('id',id);fail(error)}
 async function del(id){I=I.filter(i=>i.id!=id);render();const{error}=await sb.from('shop_items').delete().eq('id',id);fail(error)}
