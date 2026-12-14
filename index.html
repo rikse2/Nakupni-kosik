@@ -47,9 +47,10 @@ input{width:100%;box-sizing:border-box;font:inherit;font-size:20px;height:56px;p
 h3{font-size:18px;margin:0 0 4px}h2{font-size:24px;margin:8px 0 12px}label{display:block;font-weight:700;margin:12px 0 4px}label:first-child{margin-top:0}.err{color:var(--bad);font-weight:700;margin-top:8px}.ok2{color:var(--ok);font-weight:700;margin-top:8px}.btn.lnk{background:transparent;color:var(--pri);border:2px solid var(--pri);font-size:17px;padding:10px}.off{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--bad);color:#fff;font-weight:700;font-size:15px;padding:8px 14px;border-radius:99px}
 .hide{display:none!important}
 </style></head><body>
-<header><span>🛒 Nákupní košík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="out" class="hide">Odhlásit</button></span></header>
+<header><span>🛒 Nákupní košík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
 <main>
  <div id="lg"></div>
+ <div id="adm" class="hide"></div>
  <div id="app" class="hide">
  <div class="card">
   <form id="f" autocomplete="off">
@@ -66,20 +67,20 @@ h3{font-size:18px;margin:0 0 4px}h2{font-size:24px;margin:8px 0 12px}label{displ
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const sb=supabase.createClient('https://acadpgupirgepvtbnklf.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFjYWRwZ3VwaXJnZXB2dGJua2xmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODc5MjksImV4cCI6MjExMjY2MzkyOX0.M6k0aK0zJC8uCr8qN-fE3nK3uUBGfIJAvDYo5CvlYeg');
+const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATS=[{c:'potraviny',l:'🥦 Potraviny'},{c:'drogerie',l:'🧴 Drogerie'},{c:'ostatni',l:'📦 Ostatní'}];
 const COL={potraviny:'var(--food)',drogerie:'var(--drog)',ostatni:'var(--oth)'};
-let me=null,I=[],H={},cat='potraviny',flt='vse',msg='',ok='',ch=null;
+let P=null,U=[],me=null,I=[],H={},cat='potraviny',flt='vse',msg='',ok='',ch=null;
 const norm=s=>s.trim().toLocaleLowerCase('cs');
 const ts=x=>x?Date.parse(x):0;
 
 // --- přihlášení (stejně jako Energie) ---
-function login(){$('#app').classList.add('hide');$('#out').classList.add('hide');
- $('#lg').innerHTML=`<h2>Přihlášení</h2><form class="card" id="lf" method="post" action="#" autocomplete="on"><label for="em">E-mail</label><input id="em" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email"><label for="pw">Heslo</label><input id="pw" name="password" type="password" autocomplete="current-password"><div class="err">${esc(msg)}</div><div class="ok2">${esc(ok)}</div><button class="btn" id="go" type="submit">Přihlásit se</button><button class="btn lnk" id="fg" type="button">Zapomenuté heslo</button><p class="mut" style="margin:12px 0 0">Přihlas se stejným e-mailem a heslem jako do aplikace Energie.</p></form>`;
+function login(){$('#app').classList.add('hide');$('#out').classList.add('hide');$('#acc').classList.add('hide');$('#adm').classList.add('hide');
+ $('#lg').innerHTML=`<h2>Přihlášení</h2><form class="card" id="lf" method="post" action="#" autocomplete="on"><label for="em">E-mail</label><input id="em" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email"><label for="pw">Heslo</label><input id="pw" name="password" type="password" autocomplete="current-password"><div class="err">${esc(msg)}</div><div class="ok2">${esc(ok)}</div><button class="btn" id="go" type="submit">Přihlásit se</button><button class="btn lnk" id="fg" type="button">Zapomenuté heslo</button><p class="mut" style="margin:12px 0 0">Účet ti založí správce košíku.</p></form>`;
  $('#lf').onsubmit=async e=>{e.preventDefault();const em=$('#em').value.trim(),{error}=await sb.auth.signInWithPassword({email:em,password:$('#pw').value});
-  if(error){msg='Špatný e-mail nebo heslo.';ok='';try{await sb.functions.invoke('log-login',{body:{email:em,success:false}})}catch(x){}login()}else{try{sb.functions.invoke('log-login',{body:{success:true}})}catch(x){}}};
+  if(error){msg='Špatný e-mail nebo heslo.';ok='';login()}};
  $('#fg').onclick=async()=>{const em=$('#em').value.trim();if(!em){msg='Zadej e-mail.';ok='';login();return}await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});msg='';ok='Odkaz pro nové heslo jsme poslali na e-mail.';login()}}
 function newpw(){$('#app').classList.add('hide');$('#lg').innerHTML=`<h2>Nové heslo</h2><div class="card"><label>Nové heslo (min. 8 znaků)</label><input id="p1" type="password" autocomplete="new-password"><div class="err">${esc(msg)}</div><button class="btn" id="sp">Uložit heslo</button></div>`;
  $('#sp').onclick=async()=>{const p=$('#p1').value;if(p.length<8){msg='Heslo je příliš krátké.';newpw();return}const{error}=await sb.auth.updateUser({password:p});if(error){msg=error.message;newpw()}else{msg='';location.hash='';start()}}}
@@ -90,10 +91,10 @@ async function logout(){try{await Promise.race([sb.auth.signOut({scope:'local'})
 // --- data ---
 const fail=e=>{if(e){toast('Nepodařilo se uložit. Zkontroluj připojení.');load()}};
 let tt;function toast(t){let d=$('.off');if(!d){d=document.createElement('div');d.className='off';document.body.appendChild(d)}d.textContent=t;clearTimeout(tt);tt=setTimeout(()=>d.remove(),4000)}
-async function load(){const[a,b]=await Promise.all([sb.from('shop_items').select('*'),sb.from('shop_history').select('*')]);
+async function load(){const[a,b,p]=await Promise.all([sb.from('shop_items').select('*'),sb.from('shop_history').select('*'),sb.from('profiles').select('*').eq('id',me.id).maybeSingle()]);P=p.data;
  if(a.error&&a.error.status==401)return logout();
  I=a.data||[];H={};(b.data||[]).forEach(x=>H[x.key]=x);
- $('#lg').innerHTML='';$('#app').classList.remove('hide');$('#out').classList.remove('hide');render();live()}
+ $('#lg').innerHTML='';$('#app').classList.remove('hide');$('#out').classList.remove('hide');$('#acc').classList.remove('hide');$('#adm').classList.add('hide');render();live()}
 function live(){if(ch)return;ch=sb.channel('shop').on('postgres_changes',{event:'*',schema:'public',table:'shop_items',filter:'user_id=eq.'+me.id},p=>{
   if(p.eventType=='DELETE')I=I.filter(x=>x.id!=p.old.id);else{const i=I.findIndex(x=>x.id==p.new.id);if(i<0)I.push(p.new);else I[i]=p.new}render()}).subscribe()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)load()});
@@ -137,6 +138,24 @@ $('#flt').onclick=e=>{const b=e.target.closest('button');if(b){flt=b.dataset.c;i
 $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)toggle(b.dataset.t);else if(b.dataset.d)del(b.dataset.d);else if(b.id=='clr'){if(!b.dataset.s){b.dataset.s=1;b.textContent='Opravdu smazat?';return}clearDone()}};
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=H[b.dataset.h];if(h)add(h.name,'',h.cat)};
 $('#out').onclick=()=>logout();
+// --- účet a správa účtů (jen správce) ---
+async function fn(b){const{data,error}=await sb.functions.invoke('admin-users',{body:b});if(error){let m='Chyba serveru.';try{m=(await error.context.json()).error||m}catch(e){}throw new Error(m)}return data}
+async function account(){const A=$('#adm');$('#app').classList.add('hide');A.classList.remove('hide');const isA=P&&P.role=='admin';
+ if(isA){try{U=(await fn({action:'list'})).users||[]}catch(e){msg=e.message}}
+ A.innerHTML=`<h2>Účet</h2><div class="card"><div class="mut">Přihlášen(a) jako</div><b>${esc(me.email)}</b><label>Nové heslo (min. 8 znaků)</label><input id="mp" type="password" autocomplete="new-password"><button class="btn" id="mps">Změnit heslo</button></div>`+
+ (isA?`<h2>Účty</h2><div class="card">${U.map(u=>`<div class="it"><span style="flex:1;min-width:0"><b class="nm" style="display:block">${esc(u.full_name||u.email)}${u.role=='admin'?' · správce':''}</b><span class="mut">${esc(u.email)}</span></span>${u.id!=me.id?`<button class="x" data-ud="${u.id}" aria-label="Smazat účet">×</button>`:''}</div>`).join('')}</div>
+ <div class="card"><h3>Nový účet</h3><label>Jméno</label><input id="nn"><label>E-mail</label><input id="ne" type="email" autocapitalize="none"><label>Heslo (min. 8 znaků)</label><input id="np" type="text" autocomplete="off"><label><input id="nr" type="checkbox" style="width:auto;height:auto"> Správce</label><button class="btn" id="nadd">Založit účet</button></div>`:'')+
+ `<div class="err">${esc(msg)}</div><div class="ok2">${esc(ok)}</div><button class="btn lnk" id="bk">← Zpět na seznam</button>`;msg=ok='';
+ $('#bk').onclick=()=>{A.classList.add('hide');$('#app').classList.remove('hide')};
+ $('#mps').onclick=async()=>{const p=$('#mp').value;if(p.length<8){msg='Heslo je příliš krátké.';return account()}const{error}=await sb.auth.updateUser({password:p});if(error)msg=error.message;else ok='Heslo je změněné.';account()};
+ if(!isA)return;
+ $('#nadd').onclick=async()=>{const e=$('#ne').value.trim(),p=$('#np').value;if(!e||p.length<8){msg='Vyplň e-mail a heslo (alespoň 8 znaků).';return account()}
+  try{await fn({action:'create',email:e,password:p,full_name:$('#nn').value,role:$('#nr').checked?'admin':'user'});ok='Účet '+e+' je založený.'}catch(x){msg=x.message}account()};
+ A.querySelectorAll('[data-ud]').forEach(b=>b.onclick=async()=>{const u=U.find(x=>x.id==b.dataset.ud);if(!b.dataset.s){b.dataset.s=1;b.textContent='?';b.style.width='auto';b.textContent='Smazat?';return}
+  try{await fn({action:'delete',id:u.id});ok='Účet '+u.email+' je smazaný.'}catch(x){msg=x.message}account()});
+}
+$('#acc').onclick=()=>{msg=ok='';account()};
+
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 const thmBtn=()=>{$('#thm').textContent=isDark()?'☀️':'🌙'};thmBtn();
 $('#thm').onclick=()=>{const n=isDark()?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}thmBtn()};
