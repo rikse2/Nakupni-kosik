@@ -249,7 +249,7 @@ html.m #f #nm{border:1.5px solid color-mix(in oklch,var(--pri) 55%,var(--bd))!im
  <div class="card" id="lcard"></div>
  <div class="card">
   <form id="f" autocomplete="off">
-   <div class="addrow"><input id="nm" placeholder="Co koupit (pokud produkt není v seznamu)" enterkeyhint="done" aria-label="Položka" autocomplete="off"><button class="btn addb" type="submit" aria-label="Přidat na seznam" title="Přidat na seznam">＋</button></div>
+   <div class="addrow"><input id="nm" placeholder="Hledat nebo přidat zboží…" enterkeyhint="done" aria-label="Položka" autocomplete="off"><button class="btn addb" type="submit" aria-label="Přidat na seznam" title="Přidat na seznam">＋</button></div>
    <datalist id="sug"></datalist><div id="sugbox" class="sugbox hide"></div>
    <div class="cats" id="cats"></div>
    <select id="sec" aria-label="Oddělení"></select>
@@ -268,7 +268,7 @@ html.m #f #nm{border:1.5px solid color-mix(in oklch,var(--pri) 55%,var(--bd))!im
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214111540';
+const VER='20261214112019';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
