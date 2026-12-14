@@ -182,11 +182,11 @@ nav button span{max-width:100%;text-align:center;line-height:1.05}@media(max-wid
  <div id="ph" class="hide"></div>
  <div id="pc" class="hide"><h2>📋 Sortiment</h2><div class="mut" style="margin:-4px 0 8px">Společná nabídka pro všechny uživatele, úpravy uvidí všichni. Klepnutím na položku ji přejmenuješ nebo přesuneš, × ji smaže.</div><input id="pcq" placeholder="Hledat v sortimentu…" autocomplete="off" aria-label="Hledat"><div class="cats" id="pccats"></div><div id="pcl"></div></div>
 </main>
-<div id="qov" class="hide"></div><nav id="nav" class="hide"><button data-tab="kosik">🛒<span>Košík</span></button><button data-tab="seznamy">📚<span>Nákupní košíky</span></button><button data-tab="historie">🕘<span>Historie</span></button><button data-tab="sortiment">📋<span>Sortiment</span></button></nav>
+<div id="qov" class="hide"></div><nav id="nav" class="hide"><button data-tab="kosik">🛒<span>Košík</span></button><button data-tab="seznamy">📚<span>Nákupní košíky</span></button><button data-tab="sortiment">📋<span>Sortiment</span></button><button data-tab="historie">🕘<span>Historie</span></button></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214084330';
+const VER='20261214084604';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
