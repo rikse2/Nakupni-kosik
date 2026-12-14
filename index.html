@@ -272,7 +272,7 @@ html.m #f #nm{border:1.5px solid color-mix(in oklch,var(--pri) 55%,var(--bd))!im
 /* po >10 min nečinnosti (i při zavřené aplikaci) se přihlášení zahodí ještě před startem */
 let IDLEOUT=false;try{const la=+(localStorage.getItem('kosik-la')||0);if(la&&Date.now()-la>10*60e3&&Object.keys(localStorage).some(k=>k.startsWith('sb-'))){Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k));localStorage.removeItem('kosik-la');IDLEOUT=true}}catch(e){}
 const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG');
-const VER='20261214120829';
+const VER='20261214125332';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
