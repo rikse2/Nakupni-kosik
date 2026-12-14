@@ -311,7 +311,7 @@ function row0(x){return `<div class="it${x.done?' done':''}"><button class="ck" 
 async function setQty(id,q){const x=I.find(i=>i.id==id);QE=null;if(!x){render();return}x.qty=q;render();const{error}=await sb.from('shop_items').update({qty:q}).eq('id',id);fail(error)}
 async function togBio(id){const x=I.find(i=>i.id==id);if(!x)return;const t=(x.tags||[]).filter(v=>v!='bio');if(!(x.tags||[]).includes('bio'))t.push('bio');x.tags=t;render();const{error}=await sb.from('shop_items').update({tags:t}).eq('id',id);fail(error)}
 function render(){
- const ov=$('#qov');if(ov)ov.classList.toggle('hide',!QE);
+ if(QE&&!IL().some(i=>i.id==QE))QE=null;
  if(SHOP)renderShop();
  {const C=CL(),O=L.filter(l=>l.id!=cur),nn=id=>I.filter(i=>i.list_id==id&&!i.done).length;
  if(!SV)SVE='';
@@ -383,10 +383,11 @@ $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.qm){const u=cu(),st=u=='g'||u=='ml'?50:u=='kg'||u=='l'?0.5:1;n.value=String(Math.max(0,Math.round((v()+(b.dataset.qm=='+'?st:-st))*100)/100)).replace('.',',')}
   else if(b.dataset.qu){E.querySelectorAll('.units button').forEach(x=>x.classList.toggle('on',x==b))}
   else if(b.dataset.qs)setQty(id,fq(v(),cu()));else if(b.dataset.qc)setQty(id,'');return}
- if(b.dataset.t)toggle(b.dataset.t);else if(b.dataset.d)del(b.dataset.d);else if(b.id=='clr'){if(!b.dataset.s){b.dataset.s=1;b.textContent='Opravdu ukončit nákup?';return}finish()}};
+ if(b.dataset.t||b.dataset.d||b.dataset.bio)QE=null; if(b.dataset.t)toggle(b.dataset.t);else if(b.dataset.d)del(b.dataset.d);else if(b.id=='clr'){if(!b.dataset.s){b.dataset.s=1;b.textContent='Opravdu ukončit nákup?';return}finish()}};
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=H[b.dataset.h];if(h)add(h.name,'',h.cat,h.sec)};
 $('#out').onclick=()=>logout();
 $('#qov').onclick=()=>{QE=null;render()};
+{const _r=render;render=function(){_r.apply(this,arguments);const ov=$('#qov'),w=document.querySelector('.qwrap');if(!w)QE=null;if(ov)ov.classList.toggle('hide',!(QE&&w&&!SHOP))}}
 // --- účet a správa účtů (jen správce) ---
 async function fn(b){const{data,error}=await sb.functions.invoke('admin-users',{body:b});if(error){let m='Chyba serveru.';try{m=(await error.context.json()).error||m}catch(e){}throw new Error(m)}return data}
 async function account(){const A=$('#adm');$('#app').classList.add('hide');$('#pl').classList.add('hide');$('#ph').classList.add('hide');document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('on'));A.classList.remove('hide');const isA=P&&P.role=='admin';
