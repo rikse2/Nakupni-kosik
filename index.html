@@ -158,7 +158,7 @@ function back(){$('#adm').classList.add('hide');$('#app').classList.remove('hide
 // --- vykreslení ---
 function row(x){return `<div class="it${x.done?' done':''}"><button class="ck" data-t="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}</span>${x.qty?`<span class="q">${esc(x.qty)}</span>`:''}</button><button class="x" data-d="${x.id}" aria-label="Smazat">×</button></div>`}
 function render(){
- const sl=$('#sec');sl.classList.toggle('hide',cat!='potraviny');sl.innerHTML=`<option value="">Oddělení: ${esc(SL[secOf($('#nm').value)]||'automaticky')}</option>`+SECS.map(x=>`<option value="${x.s}"${x.s==sec?' selected':''}>${x.l}</option>`).join('');
+ const sl=$('#sec');sl.classList.toggle('hide',cat!='potraviny');if(!sec)sec=csec;sl.innerHTML=SECS.map(x=>`<option value="${x.s}"${x.s==sec?' selected':''}>${x.l}</option>`).join('');
  const onl=new Set(I.filter(i=>!i.done).map(i=>norm(i.name))),CS=SECS.find(x=>x.s==csec)||SECS[0];
  const extra=Object.values(H).filter(v=>v.cat=='potraviny'&&(v.sec||'jine')==CS.s&&!PS[v.key]).map(v=>v.name);
  $('#catl').innerHTML=`<button class="ctog" id="ctog"><span>📋 Nabídka potravin</span><span>${copen?'▲':'▼'}</span></button>`+(copen?`<div class="lists">${SECS.map(x=>`<button data-cs="${x.s}" class="${x.s==CS.s?'on':''}">${x.l}</button>`).join('')}</div><div class="chips">${[...CS.p,...extra].map(n=>{const o=onl.has(norm(n));return `<button class="chip${o?' in':''}" data-p="${esc(n)}">${esc(n)}</button>`}).join('')||'<span class="mut">Sem se přidají potraviny, které zařadíš do Ostatních potravin.</span>'}</div><div class="mut" style="margin-top:8px">Klepnutím přidáš na seznam, dalším klepnutím zase odebereš.</div>`:'');
@@ -182,8 +182,9 @@ function render(){
  $('#chips').innerHTML=F.map(v=>`<button class="chip" data-h="${esc(v.key)}">${esc(v.name)}</button>`).join('');
  $('#sug').innerHTML=Object.values(H).map(v=>`<option value="${esc(v.name)}">`).join('');
 }
-$('#f').onsubmit=e=>{e.preventDefault();add($('#nm').value,$('#qt').value.trim(),cat,sec);sec='';$('#nm').value='';$('#qt').value='';$('#nm').focus()};
-$('#nm').oninput=()=>{const v=norm($('#nm').value),h=H[v];if(h&&h.cat!=cat)cat=h.cat;else if(PS[v])cat='potraviny';sec='';render()};
+$('#f').onsubmit=e=>{e.preventDefault();add($('#nm').value,$('#qt').value.trim(),cat,sec);$('#nm').value='';$('#qt').value='';$('#nm').focus()};
+$('#nm').oninput=()=>{const v=norm($('#nm').value),h=H[v];let ch=false;if(h&&h.cat!=cat){cat=h.cat;ch=true}else if(PS[v]&&cat!='potraviny'){cat='potraviny';ch=true}
+ const k=PS[v]||(h&&h.cat=='potraviny'&&h.sec);if(k&&k!=sec){sec=csec=k;ch=true}if(ch)render()};
 $('#sec').onchange=e=>{sec=e.target.value;if(sec){csec=sec;try{localStorage.setItem('kosik-csec',csec)}catch(_){}}render()};
 $('#catl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='ctog'){copen=!copen;try{localStorage.setItem('kosik-copen',copen?'1':'0')}catch(_){}render()}
  else if(b.dataset.cs){csec=b.dataset.cs;sec=csec;try{localStorage.setItem('kosik-csec',csec)}catch(_){}render()}
