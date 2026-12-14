@@ -59,9 +59,23 @@ select{width:100%;box-sizing:border-box;font:inherit;font-size:17px;font-weight:
 .units{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.units button{font:inherit;font-size:15px;font-weight:800;height:40px;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--tx)}.units button.on{border-color:var(--pri);background:var(--pri);color:#fff}
 .sbtn.lnk2{background:transparent;color:var(--pri);border:2px solid var(--pri)}
 .hrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}.hrow:last-of-type{border:0}.hit{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shop{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+body.shopping{overflow:hidden}
+.shd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;background:var(--pri);color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top))}
+.snm{font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spr{font-size:15px;opacity:.9;font-weight:700}
+.sbk{flex:0 0 auto;background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-size:17px;font-weight:800}
+.sbar{height:6px;background:var(--bd)}.sbar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.slist{max-width:640px;margin:0 auto;padding:4px 14px}
+.ssh{font-size:15px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;margin:18px 4px 8px}.ssh.ok{color:var(--ok)}
+.sit{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:0 0 8px;padding:10px 16px;background:var(--card);border:2px solid var(--bd);border-radius:16px;font:inherit;color:var(--tx);text-align:left;cursor:pointer}
+.sit .nm{flex:1;font-size:24px;font-weight:800;white-space:normal}.sit .q{font-size:19px;font-weight:800;color:var(--tx);background:var(--bg);border-radius:10px;padding:4px 10px}
+.sit .box{width:36px;height:36px;font-size:22px}.sit.done{opacity:.55}.sit.done .nm{text-decoration:line-through;font-weight:600}.sit.done .box{background:var(--ok);border-color:var(--ok)}
+.sft{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}.sft .btn{max-width:640px;display:block;margin:0 auto}
+@media(min-width:700px){.shd{max-width:640px;margin:0 auto;border-radius:0 0 20px 20px}.sbar{max-width:640px;margin:0 auto}}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
+<div id="shop" class="hide"></div>
 <main>
  <div id="lg"></div>
  <div id="adm" class="hide"></div>
@@ -125,12 +139,12 @@ let CSEC={potraviny:'pecivo',drogerie:'hygiena',ostatni:'domacnost'};try{Object.
 const saveC=()=>{try{localStorage.setItem('kosik-csec2',JSON.stringify(CSEC))}catch(e){}};
 let copen=localStorage.getItem('kosik-copen')=='1';
 const COL={potraviny:'var(--food)',drogerie:'var(--drog)',ostatni:'var(--oth)'};
-let L=[],cur=localStorage.getItem('kosik-list')||'',lopen=false,SV=false,T=[],hopen=localStorage.getItem('kosik-hopen')!='0',P=null,U=[],me=null,I=[],H={},cat='potraviny',flt='vse',msg='',ok='',ch=null;
+let SHOP=localStorage.getItem('kosik-shop')=='1',WL=null,L=[],cur=localStorage.getItem('kosik-list')||'',lopen=false,SV=false,T=[],hopen=localStorage.getItem('kosik-hopen')!='0',P=null,U=[],me=null,I=[],H={},cat='potraviny',flt='vse',msg='',ok='',ch=null;
 const norm=s=>s.trim().toLocaleLowerCase('cs');
 const ts=x=>x?Date.parse(x):0;
 
 // --- přihlášení (stejně jako Energie) ---
-function login(){$('#app').classList.add('hide');$('#out').classList.add('hide');$('#acc').classList.add('hide');$('#his').classList.add('hide');$('#adm').classList.add('hide');
+function login(){$('#shop').classList.add('hide');document.body.classList.remove('shopping');$('#app').classList.add('hide');$('#out').classList.add('hide');$('#acc').classList.add('hide');$('#his').classList.add('hide');$('#adm').classList.add('hide');
  $('#lg').innerHTML=`<h2>Přihlášení</h2><form class="card" id="lf" method="post" action="#" autocomplete="on"><label for="em">E-mail</label><input id="em" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email"><label for="pw">Heslo</label><input id="pw" name="password" type="password" autocomplete="current-password"><div class="err">${esc(msg)}</div><div class="ok2">${esc(ok)}</div><button class="btn" id="go" type="submit">Přihlásit se</button><button class="btn lnk" id="fg" type="button">Zapomenuté heslo</button><p class="mut" style="margin:12px 0 0">Účet ti založí správce košíku.</p></form>`;
  $('#lf').onsubmit=async e=>{e.preventDefault();const em=$('#em').value.trim(),{error}=await sb.auth.signInWithPassword({email:em,password:$('#pw').value});
   if(error){msg='Špatný e-mail nebo heslo.';ok='';login()}};
@@ -151,7 +165,7 @@ async function load0(){const[a,b,p,tr,ls]=await Promise.all([sb.from('shop_items
  if(!L.length&&!ls.error){const x=mkList(DN());const r=await sb.from('shop_lists').insert(x);if(!r.error)L=[x]}
  if(!L.find(x=>x.id==cur)&&L.length)setCur(L[0].id);
  const orph=I.filter(i=>!i.list_id);if(orph.length&&cur){orph.forEach(i=>i.list_id=cur);sb.from('shop_items').update({list_id:cur}).in('id',orph.map(i=>i.id)).then(()=>{})}
- $('#lg').innerHTML='';$('#app').classList.remove('hide');$('#out').classList.remove('hide');$('#acc').classList.remove('hide');$('#his').classList.remove('hide');$('#adm').classList.add('hide');render();live()}
+ $('#lg').innerHTML='';$('#app').classList.remove('hide');$('#out').classList.remove('hide');$('#acc').classList.remove('hide');$('#his').classList.remove('hide');$('#adm').classList.add('hide');if(SHOP)shopMode(true);render();live()}
 function live(){if(ch)return;ch=sb.channel('shop').on('postgres_changes',{event:'*',schema:'public',table:'shop_items',filter:'user_id=eq.'+me.id},p=>{
   if(p.eventType=='DELETE')I=I.filter(x=>x.id!=p.old.id);else{const i=I.findIndex(x=>x.id==p.new.id);if(i<0)I.push(p.new);else I[i]=p.new}render()})
  .on('postgres_changes',{event:'*',schema:'public',table:'shop_lists',filter:'user_id=eq.'+me.id},p=>{if(p.eventType=='DELETE'){L=L.filter(x=>x.id!=p.old.id);I=I.filter(x=>x.list_id!=p.old.id);if(cur==p.old.id&&L.length)setCur(L[0].id)}else{const i=L.findIndex(x=>x.id==p.new.id);if(i<0)L.push(p.new);else L[i]=p.new}render()}).subscribe()}
@@ -167,6 +181,17 @@ async function newList(name,silent){const x=mkList(name||DN());L.push(x);setCur(
 async function openList(id){setCur(id);lopen=false;SV=false;QE=null;render();window.scrollTo({top:0,behavior:'smooth'})}
 async function delList(id){const x=L.find(l=>l.id==id);L=L.filter(l=>l.id!=id);I=I.filter(i=>i.list_id!=id);if(cur==id){if(L.length)setCur(L[0].id);else await newList(DN(),true)}render();const{error}=await sb.from('shop_lists').delete().eq('id',id);fail(error);if(x)toastOk('Seznam „'+x.name+'“ je smazaný.')}
 async function reuse(t){const x=await newList(DN(),true);for(const i of t.items)await add(i.name,i.qty,i.cat,i.sec);SV=true;render();window.scrollTo({top:0,behavior:'smooth'});toastOk('Nový seznam z nákupu '+dshort(t.finished_at)+'. Rozpracovaný seznam najdeš v Mých seznamech.')}
+async function wake(on){try{if(on&&'wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){await WL.release();WL=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SHOP)wake(true)});
+function shopMode(on){SHOP=on;try{localStorage.setItem('kosik-shop',on?'1':'0')}catch(e){}$('#shop').classList.toggle('hide',!on);document.body.classList.toggle('shopping',on);wake(on);if(on){window.scrollTo(0,0);renderShop()}else render()}
+function renderShop(){const S=$('#shop');if(!S||!me)return;const A=IL(),todo=A.filter(i=>!i.done),done=A.filter(i=>i.done).sort((a,b)=>ts(b.done_at)-ts(a.done_at));
+ const r=x=>`<button class="sit${x.done?' done':''}" data-st="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}</span>${x.qty?`<span class="q">${esc(x.qty)}</span>`:''}</button>`;
+ let h='';CATS.forEach(k=>SX(k.c).forEach(x=>{const M=todo.filter(i=>i.cat==k.c&&secOf(i.name,k.c,i.sec)==x.s).sort((a,b)=>a.name.localeCompare(b.name,'cs'));if(M.length)h+=`<div class="ssh">${x.l}</div>`+M.map(r).join('')}));
+ if(!todo.length)h+=`<div class="empty"><b>🎉</b><span>Všechno je v košíku.</span></div>`;
+ if(done.length)h+=`<div class="ssh ok">✓ V košíku (${done.length})</div>`+done.map(r).join('');
+ S.innerHTML=`<div class="shd"><div style="min-width:0;flex:1"><div class="snm">${esc(CL().name)}</div><div class="spr">Koupeno ${done.length} z ${A.length}</div></div><button class="sbk" id="sback">✕ Zpět</button></div>
+ <div class="sbar"><i style="width:${A.length?Math.round(done.length/A.length*100):0}%"></i></div><div class="slist">${h}</div>
+ <div class="sft">${done.length?`<button class="btn" id="sfin">✅ Ukončit nákup</button>`:''}</div>`}
 async function add(name,qty,c,s0){name=name.trim();if(!name)return;const k=norm(name);const sc=secOf(name,c,s0);
  const ex=IL().find(x=>norm(x.name)==k&&!x.done);
  if(ex){const o={cat:c,sec:sc};if(qty)o.qty=qty;Object.assign(ex,o);render();const{error}=await sb.from('shop_items').update(o).eq('id',ex.id);fail(error)}
@@ -210,10 +235,11 @@ function qed(x){const q=pq(x.qty);return `<div class="qed" data-qe="${x.id}"><di
 function row(x){return `<div class="it${x.done?' done':''}"><button class="ck" data-t="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}</span></button><button class="q${x.qty?'':' q0'}" data-q="${x.id}" aria-label="Množství">${x.qty?esc(x.qty):'+ kolik'}</button><button class="x" data-d="${x.id}" aria-label="Smazat">×</button></div>${QE==x.id?qed(x):''}`}
 async function setQty(id,q){const x=I.find(i=>i.id==id);QE=null;if(!x){render();return}x.qty=q;render();const{error}=await sb.from('shop_items').update({qty:q}).eq('id',id);fail(error)}
 function render(){
+ if(SHOP)renderShop();
  {const C=CL(),O=L.filter(l=>l.id!=cur),nn=id=>I.filter(i=>i.list_id==id&&!i.done).length;
  $('#lcard').innerHTML=(SV?`<form id="svf"><label for="lnm" style="margin-top:0">Název seznamu</label><div class="lrow"><input id="lnm" value="${esc(C.name)}" maxlength="100" enterkeyhint="done"><button class="sbtn" style="height:56px">💾 Uložit</button></div></form>`
   :`<div class="lrow"><div style="flex:1;min-width:0"><div class="mut" style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em">Aktuální seznam</div><h2 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${esc(C.name)}</h2></div><button class="sbtn lnk2" id="lren" aria-label="Přejmenovat">✏️</button></div>`)+
-  `<button class="ctog" id="ltog" style="margin-top:12px"><span>📚 Moje seznamy <span class="mut">(${L.length})</span></span><span>${lopen?'▲':'▼'}</span></button>`+
+  (IL().length?`<button class="btn" id="shopgo" style="margin-top:12px">🛒 Režim obchodu</button>`:'')+`<button class="ctog" id="ltog" style="margin-top:14px"><span>📚 Moje seznamy <span class="mut">(${L.length})</span></span><span>${lopen?'▲':'▼'}</span></button>`+
   (lopen?O.map(l=>`<div class="hrow"><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.name)}</b><span class="mut">${npol(nn(l.id))} · ${dshort(l.created_at)}</span></div><button class="sbtn" data-lo="${l.id}">Otevřít</button><button class="x" data-ld="${l.id}" aria-label="Smazat seznam">×</button></div>`).join('')+
    `<div class="lrow" style="margin-top:10px"><button class="sbtn" id="lnew" style="flex:1">➕ Nový seznam</button>${O.length?'':''}<button class="x" data-ld="${cur}" style="width:auto;padding:0 12px;font-size:15px" aria-label="Smazat aktuální seznam">Smazat aktuální</button></div>`:'')}
  const sl=$('#sec');if(SC[CSEC[cat]]!=cat)CSEC[cat]=SX(cat)[0].s;const csec=CSEC[cat];sl.style.borderColor=COL[cat];sl.style.background=`var(--${cat=='potraviny'?'foodb':cat=='drogerie'?'drogb':'othb'})`;sl.innerHTML=SX(cat).map(x=>`<option value="${x.s}"${x.s==csec?' selected':''}>${x.l}</option>`).join('');
@@ -251,9 +277,12 @@ $('#catl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==
  else if(b.dataset.p){const n=b.dataset.p,ex=I.find(i=>!i.done&&norm(i.name)==norm(n));if(ex)del(ex.id);else add(n,'',cat,CSEC[cat])}};
 $('#hcard').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='htog'){hopen=!hopen;try{localStorage.setItem('kosik-hopen',hopen?'1':'0')}catch(_){}render()}
  else if(b.id=='hall')showHist();else if(b.dataset.re){reuse(T.find(x=>x.id==b.dataset.re))}};
+$('#shop').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.st)toggle(b.dataset.st);else if(b.id=='sback')shopMode(false);
+ else if(b.id=='sfin'){if(!b.dataset.s){b.dataset.s=1;b.textContent='Opravdu ukončit nákup?';return}shopMode(false);finish()}};
 $('#lcard').onsubmit=e=>{e.preventDefault();saveList($('#lnm').value)};
 $('#lcard').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id=='lren'){SV=true;render();const n=$('#lnm');n.focus();n.select()}
+ else if(b.id=='shopgo')shopMode(true);
  else if(b.id=='ltog'){lopen=!lopen;SV=false;render()}
  else if(b.id=='lnew')newList();
  else if(b.dataset.lo)openList(b.dataset.lo);
