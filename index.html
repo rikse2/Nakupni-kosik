@@ -203,7 +203,8 @@ function setCur(id){cur=id;try{localStorage.setItem('kosik-list',id)}catch(e){}}
 const IL=()=>I.filter(i=>i.list_id==cur),CL=()=>L.find(l=>l.id==cur)||{name:''};
 const dshort=d=>{const x=d?new Date(d):new Date();return x.getDate()+'. '+(x.getMonth()+1)+'.'};
 const mkList=n=>({id:crypto.randomUUID(),user_id:me.id,name:n,created_at:new Date().toISOString()});
-const DN=()=>'Nákupní seznam '+dshort();
+const lk=n=>String(n||'').trim().toLocaleLowerCase('cs'),taken=(n,ex)=>L.some(l=>l.id!=ex&&lk(l.name)==lk(n));
+const DN=()=>{const b='Nákupní seznam '+dshort();if(!taken(b))return b;let i=2;while(taken(b+' ('+i+')'))i++;return b+' ('+i+')'};let SVE='';
 const npol=n=>n+' '+(n==1?'položka':n>1&&n<5?'položky':'položek');
 async function newList(name,silent){const x=mkList(name||DN());L.push(x);setCur(x.id);lopen=false;if(!silent){SV=true}render();const{error}=await sb.from('shop_lists').insert(x);fail(error);if(!silent){const e=$('#lnm');if(e){e.focus();e.select()}}return x}
 async function openList(id){setCur(id);lopen=false;SV=false;QE=null;render();window.scrollTo({top:0,behavior:'smooth'})}
@@ -229,7 +230,8 @@ async function add(name,qty,c,s0){name=name.trim();if(!name)return;const k=norm(
 async function toggle(id){const x=I.find(i=>i.id==id);if(!x)return;x.done=!x.done;x.done_at=x.done?new Date().toISOString():null;render();
  const{error}=await sb.from('shop_items').update({done:x.done,done_at:x.done_at}).eq('id',id);fail(error)}
 async function del(id){I=I.filter(i=>i.id!=id);render();const{error}=await sb.from('shop_items').delete().eq('id',id);fail(error)}
-async function saveList(nm){nm=(nm||'').trim()||CL().name||DN();const c=CL();SV=false;if(c.id&&c.name!=nm){c.name=nm;const r=await sb.from('shop_lists').update({name:nm}).eq('id',c.id);if(r.error){toast('Uložení se nepovedlo, zkus to znovu.');render();return}}
+async function saveList(nm){nm=(nm||'').trim()||CL().name||DN();const c=CL();
+ if(taken(nm,c.id)){SVE='Seznam „'+nm+'“ už máš. Zvol jiný název.';render();const e=$('#lnm');if(e){e.value=nm;e.focus();e.select()}return}SVE='';SV=false;if(c.id&&c.name!=nm){c.name=nm;const r=await sb.from('shop_lists').update({name:nm}).eq('id',c.id);if(r.error){if(r.error.code=='23505'){SV=true;SVE='Seznam „'+nm+'“ už máš. Zvol jiný název.'}else toast('Uložení se nepovedlo, zkus to znovu.');render();return}}
  const{data,error}=await sb.from('shop_items').select('id');if(error){toast('Nepodařilo se spojit se serverem. Zkontroluj připojení.');render();return}
  const sv=new Set((data||[]).map(x=>x.id)),miss=I.filter(i=>!sv.has(i.id));
  if(miss.length){const r=await sb.from('shop_items').insert(miss.map(({id,user_id,list_id,name,qty,cat,sec,done,done_at,created_at})=>({id,user_id,list_id,name,qty,cat,sec,done,done_at,created_at})));if(r.error){toast('Uložení se nepovedlo, zkus to znovu.');render();return}}
@@ -265,7 +267,8 @@ async function setQty(id,q){const x=I.find(i=>i.id==id);QE=null;if(!x){render();
 function render(){
  if(SHOP)renderShop();
  {const C=CL(),O=L.filter(l=>l.id!=cur),nn=id=>I.filter(i=>i.list_id==id&&!i.done).length;
- $('#lcard').innerHTML=(SV?`<form id="svf"><label for="lnm" style="margin-top:0">Název seznamu</label><div class="lrow"><input id="lnm" value="${esc(C.name)}" maxlength="100" enterkeyhint="done"><button class="sbtn" style="height:56px">💾 Uložit</button></div></form>`
+ if(!SV)SVE='';
+ $('#lcard').innerHTML=(SV?`<form id="svf"><label for="lnm" style="margin-top:0">Název seznamu</label><div class="lrow"><input id="lnm" value="${esc(C.name)}" maxlength="100" enterkeyhint="done"><button class="sbtn" style="height:56px">💾 Uložit</button></div>${SVE?`<div class="err">${esc(SVE)}</div>`:''}</form>`
   :`<div class="lrow"><div style="flex:1;min-width:0"><div class="mut" style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em">Aktuální seznam</div><h2 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${esc(C.name)}</h2></div><button class="sbtn lnk2" id="lren" aria-label="Přejmenovat">✏️</button></div>`)+
   (IL().length?`<button class="btn" id="shopgo" style="margin-top:12px">🛒 Režim obchodu</button>`:'')+`<button class="ctog" id="ltog" style="margin-top:14px"><span>📚 Moje seznamy <span class="mut">(${L.length})</span></span><span>${lopen?'▲':'▼'}</span></button>`+
   (lopen?O.map(l=>`<div class="hrow"><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.name)}</b><span class="mut">${npol(nn(l.id))} · ${dshort(l.created_at)}</span></div><button class="sbtn" data-lo="${l.id}">Otevřít</button><button class="x" data-ld="${l.id}" aria-label="Smazat seznam">×</button></div>`).join('')+
