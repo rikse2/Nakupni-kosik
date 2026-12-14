@@ -127,6 +127,10 @@ nav button.on{background:#fff;color:var(--pri)}
 :root[data-theme=dark] #catl{--cb:oklch(0.3 0.04 300)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #catl{--cb:oklch(0.3 0.04 300)}}
 #catl .lists,#catl .lists.g-drogerie,#catl .lists.g-ostatni,#catl .cbox,#catl .cbox.g-drogerie,#catl .cbox.g-ostatni{--c:inherit;--cb:inherit}
 #catl .chip.in{background:var(--cb);border-color:var(--c)}#catl .chip.in::before{color:var(--c)}#catl .chip::before{color:var(--c)}
+/* režim obchodu – malinová */
+:root{--shop:oklch(0.52 0.19 355);--shop2:oklch(0.6 0.2 15)}
+#shopgo{flex:none;width:66px;height:66px;margin:0;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:15px;color:#fff;cursor:pointer;font-family:inherit;font-size:10.5px;font-weight:800;line-height:1.1;text-align:center;background:linear-gradient(135deg,var(--shop),var(--shop2));box-shadow:0 4px 12px -4px oklch(0.52 0.19 355/60%)}#shopgo .ic{font-size:23px;line-height:1}#shopgo:active{transform:scale(.96)}
+#shop .shd{background:linear-gradient(135deg,var(--shop),var(--shop2))}#shop .sbar i{background:var(--shop)}#shop #sfin{background:var(--shop)}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
@@ -303,8 +307,7 @@ function render(){
  {const C=CL(),O=L.filter(l=>l.id!=cur),nn=id=>I.filter(i=>i.list_id==id&&!i.done).length;
  if(!SV)SVE='';
  $('#lcard').innerHTML=(SV?`<form id="svf"><label for="lnm" style="margin-top:0">Název seznamu</label><div class="lrow"><input id="lnm" value="${esc(C.name)}" maxlength="100" enterkeyhint="done"><button class="sbtn" style="height:56px">💾 Uložit</button></div>${SVE?`<div class="err">${esc(SVE)}</div>`:''}</form>`
-  :`<div class="lrow"><div style="flex:1;min-width:0"><div class="mut" style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em">Aktuální seznam</div><h2 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${esc(C.name)}</h2></div><button class="sbtn lnk2" id="lren" aria-label="Přejmenovat">✏️</button></div>`)+
-  (IL().length?`<button class="btn" id="shopgo" style="margin-top:12px">🛒 Režim obchodu</button>`:'')}
+  :`<div class="lrow"><div style="flex:1;min-width:0"><div class="mut" style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em">Aktuální seznam</div><h2 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${esc(C.name)}</h2></div><button class="sbtn lnk2" id="lren" aria-label="Přejmenovat">✏️</button>${IL().length?`<button id="shopgo" aria-label="Režim obchodu"><span class="ic">🛒</span><span>Režim<br>obchodu</span></button>`:''}</div>`)}
  const sl=$('#sec');if(SC[CSEC[cat]]!=cat)CSEC[cat]=SX(cat)[0].s;const csec=CSEC[cat];sl.style.borderColor=COL[cat];sl.style.background=`var(--${cat=='potraviny'?'foodb':cat=='drogerie'?'drogb':'othb'})`;sl.innerHTML=SX(cat).map(x=>`<option value="${x.s}"${x.s==csec?' selected':''}>${x.l}</option>`).join('');
  const onl=new Set(IL().filter(i=>!i.done).map(i=>norm(i.name))),CS=SECS.find(x=>x.s==csec);
  const extra=Object.values(H).filter(v=>v.cat==cat&&secOf(v.name,cat,v.sec)==CS.s&&!PS[v.key]).map(v=>v.name);
