@@ -89,23 +89,40 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATS=[{c:'potraviny',l:'🥦 Potraviny'},{c:'drogerie',l:'🧴 Drogerie'},{c:'ostatni',l:'📦 Ostatní'}];
 const SECS=[
- {s:'pecivo',l:'🥖 Pečivo',p:['Rohlíky','Chléb','Chleba toustový','Bagety','Housky','Kaiserky','Celozrnné pečivo','Vánočka','Koláče','Croissanty','Buchty','Tortilly']},
- {s:'ovoce',l:'🍎 Ovoce',p:['Jablka','Banány','Hrušky','Pomeranče','Mandarinky','Citrony','Hroznové víno','Jahody','Borůvky','Maliny','Kiwi','Ananas','Meloun','Švestky','Broskve','Avokádo']},
- {s:'zelenina',l:'🥕 Zelenina',p:['Brambory','Cibule','Česnek','Mrkev','Rajčata','Okurky','Paprika','Salát','Zelí','Květák','Brokolice','Cuketa','Celer','Petržel','Pórek','Ředkvičky','Žampiony','Jarní cibulka','Čerstvé bylinky']},
- {s:'mlecne',l:'🥛 Mléčné a vejce',p:['Mléko','Máslo','Jogurt bílý','Jogurty ovocné','Smetana na vaření','Šlehačka','Zakysaná smetana','Tvaroh','Kefír','Podmáslí','Vejce','Pomazánkové máslo','Pudink']},
- {s:'syry',l:'🧀 Sýry',p:['Eidam','Gouda','Ementál','Niva','Hermelín','Mozzarella','Parmazán','Tavený sýr','Cottage','Lučina','Olomoucké tvarůžky','Balkánský sýr']},
- {s:'uzeniny',l:'🥓 Uzeniny',p:['Šunka','Salám','Párky','Klobása','Slanina','Špekáčky','Debrecínka','Tlačenka','Paštika','Vysočina','Kabanos']},
- {s:'maso',l:'🥩 Maso a ryby',p:['Kuřecí prsa','Kuřecí stehna','Celé kuře','Vepřová krkovice','Vepřová plec','Vepřová kotleta','Hovězí zadní','Mleté maso','Krůtí maso','Filé','Losos','Tuňák v konzervě','Sardinky']},
- {s:'trvanlive',l:'🍝 Trvanlivé',p:['Těstoviny','Rýže','Mouka hladká','Mouka polohrubá','Cukr','Sůl','Olej','Ocet','Kečup','Hořčice','Majonéza','Rajský protlak','Luštěniny','Ovesné vločky','Müsli','Kukuřice v konzervě','Med','Džem','Strouhanka','Droždí','Prášek do pečiva']},
- {s:'koreni',l:'🧂 Koření',p:['Pepř','Paprika mletá','Kmín','Majoránka','Bobkový list','Oregano','Bazalka','Skořice','Vanilkový cukr','Bujón']},
- {s:'sladkosti',l:'🍫 Sladkosti a snacky',p:['Čokoláda','Sušenky','Oplatky','Bonbony','Chipsy','Arašídy','Tyčinky','Ořechy','Rozinky']},
- {s:'napoje',l:'🥤 Nápoje',p:['Voda','Minerálka','Džus','Limonáda','Káva','Čaj','Pivo','Víno','Sirup','Kakao']},
- {s:'mrazene',l:'🧊 Mražené',p:['Mražená zelenina','Hranolky','Pizza','Zmrzlina','Rybí prsty','Mražené ovoce','Pelmeně']},
- {s:'jine',l:'🛒 Ostatní potraviny',p:[]}];
+ {c:'potraviny',s:'pecivo',l:'🥖 Pečivo',p:['Rohlíky','Chléb','Chleba toustový','Bagety','Housky','Kaiserky','Celozrnné pečivo','Vánočka','Koláče','Croissanty','Buchty','Tortilly']},
+ {c:'potraviny',s:'ovoce',l:'🍎 Ovoce',p:['Jablka','Banány','Hrušky','Pomeranče','Mandarinky','Citrony','Hroznové víno','Jahody','Borůvky','Maliny','Kiwi','Ananas','Meloun','Švestky','Broskve','Avokádo']},
+ {c:'potraviny',s:'zelenina',l:'🥕 Zelenina',p:['Brambory','Cibule','Česnek','Mrkev','Rajčata','Okurky','Paprika','Salát','Zelí','Květák','Brokolice','Cuketa','Celer','Petržel','Pórek','Ředkvičky','Žampiony','Jarní cibulka','Čerstvé bylinky']},
+ {c:'potraviny',s:'mlecne',l:'🥛 Mléčné a vejce',p:['Mléko','Máslo','Jogurt bílý','Jogurty ovocné','Smetana na vaření','Šlehačka','Zakysaná smetana','Tvaroh','Kefír','Podmáslí','Vejce','Pomazánkové máslo','Pudink']},
+ {c:'potraviny',s:'syry',l:'🧀 Sýry',p:['Eidam','Gouda','Ementál','Niva','Hermelín','Mozzarella','Parmazán','Tavený sýr','Cottage','Lučina','Olomoucké tvarůžky','Balkánský sýr']},
+ {c:'potraviny',s:'uzeniny',l:'🥓 Uzeniny',p:['Šunka','Salám','Párky','Klobása','Slanina','Špekáčky','Debrecínka','Tlačenka','Paštika','Vysočina','Kabanos']},
+ {c:'potraviny',s:'maso',l:'🥩 Maso a ryby',p:['Kuřecí prsa','Kuřecí stehna','Celé kuře','Vepřová krkovice','Vepřová plec','Vepřová kotleta','Hovězí zadní','Mleté maso','Krůtí maso','Filé','Losos','Tuňák v konzervě','Sardinky']},
+ {c:'potraviny',s:'trvanlive',l:'🍝 Trvanlivé',p:['Těstoviny','Rýže','Mouka hladká','Mouka polohrubá','Cukr','Sůl','Olej','Ocet','Kečup','Hořčice','Majonéza','Rajský protlak','Luštěniny','Ovesné vločky','Müsli','Kukuřice v konzervě','Med','Džem','Strouhanka','Droždí','Prášek do pečiva']},
+ {c:'potraviny',s:'koreni',l:'🧂 Koření',p:['Pepř','Paprika mletá','Kmín','Majoránka','Bobkový list','Oregano','Bazalka','Skořice','Vanilkový cukr','Bujón']},
+ {c:'potraviny',s:'sladkosti',l:'🍫 Sladkosti a snacky',p:['Čokoláda','Sušenky','Oplatky','Bonbony','Chipsy','Arašídy','Tyčinky','Ořechy','Rozinky']},
+ {c:'potraviny',s:'napoje',l:'🥤 Nápoje',p:['Voda','Minerálka','Džus','Limonáda','Káva','Čaj','Pivo','Víno','Sirup','Kakao']},
+ {c:'potraviny',s:'mrazene',l:'🧊 Mražené',p:['Mražená zelenina','Hranolky','Pizza','Zmrzlina','Rybí prsty','Mražené ovoce','Pelmeně']},
+ {c:'potraviny',s:'jine',l:'🛒 Ostatní potraviny',p:[]},
+ {c:'drogerie',s:'hygiena',l:'🧼 Osobní hygiena',p:['Mýdlo','Tekuté mýdlo','Sprchový gel','Šampon','Kondicionér','Deodorant','Zubní pasta','Zubní kartáček','Ústní voda','Zubní nit','Holicí strojky','Pěna na holení','Vatové tyčinky','Odličovací tampony','Vložky','Tampony']},
+ {c:'drogerie',s:'pece',l:'🧴 Kosmetika a péče',p:['Krém na ruce','Tělové mléko','Krém na obličej','Balzám na rty','Opalovací krém','Lak na vlasy','Gel na vlasy','Barva na vlasy','Parfém','Odlakovač']},
+ {c:'drogerie',s:'papir',l:'🧻 Papírové zboží',p:['Toaletní papír','Papírové kapesníky','Kuchyňské utěrky','Ubrousky','Vlhčené ubrousky']},
+ {c:'drogerie',s:'uklid',l:'🧽 Úklid',p:['Prostředek na nádobí','Tablety do myčky','Sůl do myčky','Leštidlo do myčky','Čistič na WC','WC bloček','Čistič koupelny','Univerzální čistič','Čistič na okna','Odmašťovač','Houbičky','Hadříky','Pytle na odpadky','Gumové rukavice','Osvěžovač vzduchu']},
+ {c:'drogerie',s:'prani',l:'👕 Praní',p:['Prací prášek','Prací gel','Kapsle na praní','Aviváž','Odstraňovač skvrn','Prostředek na bílé prádlo']},
+ {c:'drogerie',s:'lekarna',l:'💊 Lékárnička',p:['Náplasti','Paralen','Ibalgin','Vitamíny','Dezinfekce','Kapky do nosu','Pastilky na krk']},
+ {c:'drogerie',s:'deti',l:'👶 Děti',p:['Pleny','Dětské vlhčené ubrousky','Dětský šampon','Dětský krém']},
+ {c:'drogerie',s:'zvirata',l:'🐾 Zvířata',p:['Granule','Kapsičky','Stelivo','Pamlsky']},
+ {c:'drogerie',s:'drog_jine',l:'🛒 Ostatní drogerie',p:[]},
+ {c:'ostatni',s:'domacnost',l:'🏠 Domácnost',p:['Žárovky','Baterie AA','Baterie AAA','Svíčky','Zápalky','Zapalovač','Alobal','Potravinová fólie','Pečicí papír','Sáčky do mrazáku','Sáčky na svačinu']},
+ {c:'ostatni',s:'papirnictvi',l:'✏️ Papírnictví',p:['Papír do tiskárny','Propisky','Tužky','Lepidlo','Izolepa','Sešity','Obálky']},
+ {c:'ostatni',s:'darky',l:'🎁 Dárky a květiny',p:['Květiny','Přání','Dárková taška','Balicí papír']},
+ {c:'ostatni',s:'ost_jine',l:'🛒 Ostatní',p:[]}];
+const DEF={potraviny:'jine',drogerie:'drog_jine',ostatni:'ost_jine'};const SC=Object.fromEntries(SECS.map(x=>[x.s,x.c]));
+const SX=c=>SECS.filter(x=>x.c==c);
 const SL=Object.fromEntries(SECS.map(x=>[x.s,x.l]));
 const PS={};SECS.forEach(x=>x.p.forEach(n=>PS[n.toLocaleLowerCase('cs')]=x.s));
-const secOf=(name,s)=>s||PS[name.trim().toLocaleLowerCase('cs')]||(H[name.trim().toLocaleLowerCase('cs')]||{}).sec||'jine';
-let sec='',csec=localStorage.getItem('kosik-csec')||'pecivo',copen=localStorage.getItem('kosik-copen')=='1';
+const secOf=(name,c,s)=>{const k=name.trim().toLocaleLowerCase('cs'),ok=v=>v&&SC[v]==c?v:'';return ok(s)||ok(PS[k])||ok((H[k]||{}).sec)||DEF[c]};
+let CSEC={potraviny:'pecivo',drogerie:'hygiena',ostatni:'domacnost'};try{Object.assign(CSEC,JSON.parse(localStorage.getItem('kosik-csec2')||'{}'))}catch(e){}
+const saveC=()=>{try{localStorage.setItem('kosik-csec2',JSON.stringify(CSEC))}catch(e){}};
+let copen=localStorage.getItem('kosik-copen')=='1';
 const COL={potraviny:'var(--food)',drogerie:'var(--drog)',ostatni:'var(--oth)'};
 let T=[],hopen=localStorage.getItem('kosik-hopen')!='0',P=null,U=[],me=null,I=[],H={},cat='potraviny',flt='vse',msg='',ok='',ch=null;
 const norm=s=>s.trim().toLocaleLowerCase('cs');
@@ -134,7 +151,7 @@ function live(){if(ch)return;ch=sb.channel('shop').on('postgres_changes',{event:
   if(p.eventType=='DELETE')I=I.filter(x=>x.id!=p.old.id);else{const i=I.findIndex(x=>x.id==p.new.id);if(i<0)I.push(p.new);else I[i]=p.new}render()}).subscribe()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)load()});
 
-async function add(name,qty,c,s0){name=name.trim();if(!name)return;const k=norm(name);const sc=c=='potraviny'?secOf(name,s0):'';
+async function add(name,qty,c,s0){name=name.trim();if(!name)return;const k=norm(name);const sc=secOf(name,c,s0);
  const ex=I.find(x=>norm(x.name)==k&&!x.done);
  if(ex){const o={cat:c,sec:sc};if(qty)o.qty=qty;Object.assign(ex,o);render();const{error}=await sb.from('shop_items').update(o).eq('id',ex.id);fail(error)}
  else{const x={id:crypto.randomUUID(),user_id:me.id,name,qty:qty||'',cat:c,sec:sc,done:false,created_at:new Date().toISOString()};I.push(x);render();const{error}=await sb.from('shop_items').insert(x);fail(error)}
@@ -175,10 +192,10 @@ function qed(x){const q=pq(x.qty);return `<div class="qed" data-qe="${x.id}"><di
 function row(x){return `<div class="it${x.done?' done':''}"><button class="ck" data-t="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}</span></button><button class="q${x.qty?'':' q0'}" data-q="${x.id}" aria-label="Množství">${x.qty?esc(x.qty):'+ kolik'}</button><button class="x" data-d="${x.id}" aria-label="Smazat">×</button></div>${QE==x.id?qed(x):''}`}
 async function setQty(id,q){const x=I.find(i=>i.id==id);QE=null;if(!x){render();return}x.qty=q;render();const{error}=await sb.from('shop_items').update({qty:q}).eq('id',id);fail(error)}
 function render(){
- const sl=$('#sec');sl.classList.toggle('hide',cat!='potraviny');if(!sec)sec=csec;sl.innerHTML=SECS.map(x=>`<option value="${x.s}"${x.s==sec?' selected':''}>${x.l}</option>`).join('');
- const onl=new Set(I.filter(i=>!i.done).map(i=>norm(i.name))),CS=SECS.find(x=>x.s==csec)||SECS[0];
- const extra=Object.values(H).filter(v=>v.cat=='potraviny'&&(v.sec||'jine')==CS.s&&!PS[v.key]).map(v=>v.name);
- $('#catl').innerHTML=`<button class="ctog" id="ctog"><span>📋 Nabídka potravin</span><span>${copen?'▲':'▼'}</span></button>`+(copen?`<div class="lists">${SECS.map(x=>`<button data-cs="${x.s}" class="${x.s==CS.s?'on':''}">${x.l}</button>`).join('')}</div><div class="chips">${[...CS.p,...extra].map(n=>{const o=onl.has(norm(n));return `<button class="chip${o?' in':''}" data-p="${esc(n)}">${esc(n)}</button>`}).join('')||'<span class="mut">Sem se přidají potraviny, které zařadíš do Ostatních potravin.</span>'}</div><div class="mut" style="margin-top:8px">Klepnutím přidáš na seznam, dalším klepnutím zase odebereš.</div>`:'');
+ const sl=$('#sec');if(SC[CSEC[cat]]!=cat)CSEC[cat]=SX(cat)[0].s;const csec=CSEC[cat];sl.style.borderColor=COL[cat];sl.style.background=`var(--${cat=='potraviny'?'foodb':cat=='drogerie'?'drogb':'othb'})`;sl.innerHTML=SX(cat).map(x=>`<option value="${x.s}"${x.s==csec?' selected':''}>${x.l}</option>`).join('');
+ const onl=new Set(I.filter(i=>!i.done).map(i=>norm(i.name))),CS=SECS.find(x=>x.s==csec);
+ const extra=Object.values(H).filter(v=>v.cat==cat&&secOf(v.name,cat,v.sec)==CS.s&&!PS[v.key]).map(v=>v.name);
+ $('#catl').innerHTML=`<button class="ctog" id="ctog"><span>📋 Nabídka: ${CATS.find(x=>x.c==cat).l.replace(/^\S+ /,'')}</span><span>${copen?'▲':'▼'}</span></button>`+(copen?`<div class="lists">${SX(cat).map(x=>`<button data-cs="${x.s}" class="${x.s==CS.s?'on':''}">${x.l}</button>`).join('')}</div><div class="chips">${[...CS.p,...extra].map(n=>{const o=onl.has(norm(n));return `<button class="chip${o?' in':''}" data-p="${esc(n)}">${esc(n)}</button>`}).join('')||'<span class="mut">Zatím prázdné. Sem se přidá všechno, co do tohoto oddělení zařadíš.</span>'}</div><div class="mut" style="margin-top:8px">Klepnutím přidáš na seznam, dalším klepnutím zase odebereš.</div>`:'');
  {const o=$('#catl .lists button.on');if(o){const L=o.parentNode;L.scrollLeft=o.offsetLeft-L.offsetLeft-(L.clientWidth-o.offsetWidth)/2}}
  $('#cats').innerHTML=CATS.map(x=>`<button type="button" data-c="${x.c}" class="${x.c==cat?'on':''}">${x.l}</button>`).join('');
  const cnt=c=>I.filter(i=>!i.done&&(c=='vse'||i.cat==c)).length;
@@ -189,7 +206,7 @@ function render(){
  else{
   if(!todo.length)h+=`<div class="empty"><b>🎉</b><span class="mut">Vše nakoupeno.</span></div>`;
   CATS.forEach(k=>{const L=todo.filter(i=>i.cat==k.c).sort((a,b)=>a.name.localeCompare(b.name,'cs'));if(!L.length)return;h+=`<div class="psep" style="border-color:${COL[k.c]}">${k.l.replace(/^\S+ /,'')}</div>`;
-   if(k.c!='potraviny')h+=L.map(row).join('');else SECS.forEach(x=>{const M=L.filter(i=>(i.sec||secOf(i.name))==x.s);if(M.length)h+=`<div class="ssep">${x.l}</div>`+M.map(row).join('')})});
+   SX(k.c).forEach(x=>{const M=L.filter(i=>secOf(i.name,k.c,i.sec)==x.s);if(M.length)h+=`<div class="ssep">${x.l}</div>`+M.map(row).join('')})});
   if(done.length)h+=`<div class="psep" style="border-color:var(--ok)">V košíku (${done.length})</div>`+done.map(row).join('')+`<button class="btn" id="clr">✅ Ukončit nákup</button><div class="mut" style="text-align:center;margin-top:6px">Nakoupené se uloží do historie, nenakoupené zůstanou na seznamu.</div>`;
  }
  if(todo.length||done.length)h+=`<button class="btn lnk" id="sv">💾 Uložit seznam</button><div class="mut" style="text-align:center;margin-top:6px">Seznam se ukládá i sám při každé změně. Otevřeš ho kdykoli na telefonu i na počítači.</div>`;
@@ -201,13 +218,13 @@ function render(){
  $('#chips').innerHTML=F.map(v=>`<button class="chip" data-h="${esc(v.key)}">${esc(v.name)}</button>`).join('');
  $('#sug').innerHTML=Object.values(H).map(v=>`<option value="${esc(v.name)}">`).join('');
 }
-$('#f').onsubmit=e=>{e.preventDefault();add($('#nm').value,$('#qt').value.trim(),cat,sec);$('#nm').value='';$('#qt').value='';$('#nm').focus()};
-$('#nm').oninput=()=>{const v=norm($('#nm').value),h=H[v];let ch=false;if(h&&h.cat!=cat){cat=h.cat;ch=true}else if(PS[v]&&cat!='potraviny'){cat='potraviny';ch=true}
- const k=PS[v]||(h&&h.cat=='potraviny'&&h.sec);if(k&&k!=sec){sec=csec=k;ch=true}if(ch)render()};
-$('#sec').onchange=e=>{sec=e.target.value;if(sec){csec=sec;try{localStorage.setItem('kosik-csec',csec)}catch(_){}}render()};
+$('#f').onsubmit=e=>{e.preventDefault();add($('#nm').value,$('#qt').value.trim(),cat,CSEC[cat]);$('#nm').value='';$('#qt').value='';$('#nm').focus()};
+$('#nm').oninput=()=>{const v=norm($('#nm').value),h=H[v];let ch=false;const c2=h?h.cat:PS[v]?SC[PS[v]]:null;if(c2&&c2!=cat){cat=c2;ch=true}
+ const k=c2?secOf(v,c2,h&&h.sec):null;if(k&&k!=CSEC[cat]){CSEC[cat]=k;saveC();ch=true}if(ch)render()};
+$('#sec').onchange=e=>{CSEC[cat]=e.target.value;saveC();render()};
 $('#catl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='ctog'){copen=!copen;try{localStorage.setItem('kosik-copen',copen?'1':'0')}catch(_){}render()}
- else if(b.dataset.cs){csec=b.dataset.cs;sec=csec;try{localStorage.setItem('kosik-csec',csec)}catch(_){}render()}
- else if(b.dataset.p){const n=b.dataset.p,ex=I.find(i=>!i.done&&norm(i.name)==norm(n));if(ex)del(ex.id);else add(n,'','potraviny',csec)}};
+ else if(b.dataset.cs){CSEC[cat]=b.dataset.cs;saveC();render()}
+ else if(b.dataset.p){const n=b.dataset.p,ex=I.find(i=>!i.done&&norm(i.name)==norm(n));if(ex)del(ex.id);else add(n,'',cat,CSEC[cat])}};
 $('#hcard').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='htog'){hopen=!hopen;try{localStorage.setItem('kosik-hopen',hopen?'1':'0')}catch(_){}render()}
  else if(b.id=='hall')showHist();else if(b.dataset.re){const t=T.find(x=>x.id==b.dataset.re);for(const i of t.items)await add(i.name,i.qty,i.cat,i.sec);toastOk('Položky jsou zpátky na seznamu.')}};
 $('#cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;render()}};
