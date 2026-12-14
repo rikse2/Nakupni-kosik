@@ -148,6 +148,16 @@ input,select,textarea{font-size:16px!important}.qed input{font-size:16px!importa
 #f #sec{height:34px;margin-top:6px;padding:0 8px;border-radius:10px;font-size:16px!important}
 #nm::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
 .lbtns{display:flex;flex-direction:column;gap:4px;flex:none}.lbtns .sbtn{width:38px;height:31px;padding:0;font-size:15px}
+/* jemný vzhled */
+html.soft{--pri:oklch(0.66 0.085 155);--ok:oklch(0.62 0.09 155);--okb:oklch(0.965 0.03 155);--bad:oklch(0.64 0.13 20);--badb:oklch(0.97 0.02 20);--bd:oklch(0.92 0.01 95);--inp:oklch(0.86 0.012 95);--food:oklch(0.74 0.09 150);--foodb:oklch(0.975 0.025 150);--drog:oklch(0.74 0.08 250);--drogb:oklch(0.97 0.02 250);--oth:oklch(0.8 0.09 75);--othb:oklch(0.975 0.03 85);--shop:oklch(0.7 0.12 355);--shop2:oklch(0.75 0.11 15);--sh:0 1px 2px oklch(0.3 0.03 150/4%),0 6px 18px -12px oklch(0.3 0.03 150/12%)}
+html.soft[data-theme=dark]{--pri:oklch(0.55 0.08 155);--food:oklch(0.6 0.08 150);--drog:oklch(0.6 0.07 250);--oth:oklch(0.68 0.08 75)}
+html.soft input,html.soft select,html.soft .cats button,html.soft .flt button,html.soft #f .cats button,html.soft .chip,html.soft #catl .lists button,html.soft .units button,html.soft .sbtn.lnk2,html.soft .btn.lnk,html.soft .btn.sec,html.soft .box,html.soft .tg,html.soft .tg.on,html.soft .it .q,html.soft .it .q.q0,html.soft .lstc.cur,html.soft .qed input,html.soft #lsel,html.soft .cbox,html.soft .ctog{border-width:1px!important}
+html.soft .sgrp{border-left-width:3px}html.soft .psep{border-left-width:2px}
+html.soft #shopgo{box-shadow:0 3px 10px -5px oklch(0.6 0.12 355/45%)}
+html.soft .sbtn.lnk2{border-color:oklch(0.85 0.04 155)}
+html.soft #catl{--c:oklch(0.66 0.08 300);--cb:oklch(0.975 0.015 300)}
+html.soft .it .x{background:var(--badb);color:var(--bad)}
+html.soft2 header,html.soft2 nav{background:oklch(0.95 0.03 155);color:oklch(0.32 0.05 155);box-shadow:0 1px 0 var(--bd)}html.soft2 header button,html.soft2 header .sbtn{background:oklch(1 0 0/70%)!important;color:oklch(0.32 0.05 155)!important}html.soft2 nav button{color:oklch(0.4 0.04 155)}html.soft2 nav button.on{background:#fff;color:oklch(0.4 0.08 155)}
 .hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span style="display:flex;gap:8px"><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
