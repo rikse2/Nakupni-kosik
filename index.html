@@ -232,7 +232,7 @@ const IL=()=>I.filter(i=>i.list_id==cur),CL=()=>L.find(l=>l.id==cur)||{name:''};
 const dshort=d=>{const x=d?new Date(d):new Date();return x.getDate()+'. '+(x.getMonth()+1)+'.'};
 const mkList=n=>({id:crypto.randomUUID(),user_id:me.id,name:n,created_at:new Date().toISOString()});
 const lk=n=>String(n||'').trim().toLocaleLowerCase('cs'),taken=(n,ex)=>L.some(l=>l.id!=ex&&lk(l.name)==lk(n));
-const DN=()=>{const b='Nákupní seznam '+dshort();if(!taken(b))return b;let i=2;while(taken(b+' ('+i+')'))i++;return b+' ('+i+')'};let SVE='';
+const DN=()=>{const d=new Date(),b='Košík_'+d.getDate()+'.'+(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2);if(!taken(b))return b;let i=2;while(taken(b+' ('+i+')'))i++;return b+' ('+i+')'};let SVE='';
 const npol=n=>n+' '+(n==1?'položka':n>1&&n<5?'položky':'položek');
 async function newList(name,silent){const x=mkList(name||DN());L.push(x);setCur(x.id);lopen=false;if(!silent){SV=true}render();const{error}=await sb.from('shop_lists').insert(x);fail(error);if(!silent){const e=$('#lnm');if(e){e.focus();e.select()}}return x}
 async function openList(id){setCur(id);lopen=false;SV=false;QE=null;render();window.scrollTo({top:0,behavior:'smooth'})}
