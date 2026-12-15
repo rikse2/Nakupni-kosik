@@ -255,7 +255,7 @@ header{position:fixed!important;top:0;left:0;right:0;width:100%;box-sizing:borde
 nav#nav{border-radius:0!important}
 body{padding-top:var(--hh,56px)}
 #shop{overscroll-behavior:none}
-.hide{display:none!important}
+.dtg{display:flex;align-items:center;gap:8px;margin-top:10px}.dtg select{flex:1;min-width:0;font-size:16px;margin:0}.hide{display:none!important}
 </style></head><body>
 <header><span class="ttl">🛒 <span class="lw">Nákupní </span><span class="lc">k</span><span class="lu">K</span>ošík</span><span id="who" class="who"></span><span id="offb" class="offb hide"></span><span style="display:flex;gap:6px"><button id="fsb" aria-label="Velikost písma" title="Velikost písma" ><span class="fst">Aa</span><span class="fsd"><b></b><b></b><b></b></span></button><button id="thm" aria-label="Přepnout světlý / tmavý režim">🌙</button><button id="his" class="hide" aria-label="Historie nákupů" title="Historie nákupů">🕘</button><button id="acc" class="hide" aria-label="Účet">👤</button><button id="out" class="hide">Odhlásit</button></span></header>
 <div id="shop" class="hide"></div>
@@ -302,7 +302,7 @@ let QF=null;function flushQ(){return QF||(QF=(async()=>{let n=0;try{while(naviga
 function offUI(){const b=document.getElementById('offb');if(!b)return;const n=QQ().filter(x=>me&&x.uid==me.id).length,off=!navigator.onLine;b.classList.toggle('hide',!off&&!n);b.textContent=off?'📴 Offline':'⏳ '+n;b.title=n?'Neodeslané změny: '+n:''}
 addEventListener('online',()=>{offUI();flushQ()});addEventListener('offline',offUI);setInterval(()=>{if(QQ().length)flushQ()},30000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-const VER='20261215151554';
+const VER='20261215152148';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -393,17 +393,18 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)load()
 
 
 /* Došlo doma: trvalý seznam věcí, které doma chybí */
-let DH=[],DOPEN=localStorage.getItem('kosik-dopen')!='0';
+let DTGT=null,DH=[],DOPEN=localStorage.getItem('kosik-dopen')!='0';
 const dCat=n=>{const k=norm(n),h=H[k];return h?h.cat:PS[k]?SC[PS[k]]:'potraviny'};
 function renderDH(){const D=$('#dcard');if(!D||!me)return;{const nb=document.querySelector('#nav [data-tab="doslo"] span');if(nb)nb.innerHTML='Došlo doma'+(DH.length?` <b class="nbg">${DH.length}</b>`:'')}const A=DH.slice().sort((a,b)=>a.name.localeCompare(b.name,'cs'));
- D.innerHTML=((true)?`<form id="df" class="addrow" autocomplete="off"><input id="dn" placeholder="Co doma došlo…" enterkeyhint="done" aria-label="Co došlo"><button class="btn addb" type="submit" aria-label="Přidat">＋</button><div id="dsug" class="sugbox hide"></div></form>`+(A.length?`<div class="dls">${A.map(x=>`<div class="drw"><span class="dnm">${esc(x.name)}${x.user_id!=me.id&&OWN[x.user_id]?`<small class="mut"> · ${esc(OWN[x.user_id].full_name||OWN[x.user_id].email||'')}</small>`:''}</span><button class="dmv" data-dmv="${x.id}">🛒 Do košíku</button><button class="x" data-ddl="${x.id}" aria-label="Smazat">×</button></div>`).join('')}</div><button class="btn dall" id="dall">🛒 Vše do košíku (${A.length})</button>`:`<div class="mut dmt">Nic nechybí. Až něco dojde, zapiš to sem.</div>`):'')}
+ D.innerHTML=((true)?`<form id="df" class="addrow" autocomplete="off"><input id="dn" placeholder="Co doma došlo…" enterkeyhint="done" aria-label="Co došlo"><button class="btn addb" type="submit" aria-label="Přidat">＋</button><div id="dsug" class="sugbox hide"></div></form>`+(A.length?`<div class="dtg"><span class="mut">Přesunout do:</span><select id="dtgt" aria-label="Cílový košík">${L.slice().sort((a,b)=>ts(b.created_at)-ts(a.created_at)).map(l=>`<option value="${l.id}"${l.id==(DTGT&&L.some(z=>z.id==DTGT)?DTGT:cur)?' selected':''}>${esc(l.name)}${l.id==cur?' (otevřený)':''}${l.user_id!=me.id&&OWN[l.user_id]?' · '+esc(OWN[l.user_id].full_name||OWN[l.user_id].email||''):''}</option>`).join('')}</select></div><div class="dls">${A.map(x=>`<div class="drw"><span class="dnm">${esc(x.name)}${x.user_id!=me.id&&OWN[x.user_id]?`<small class="mut"> · ${esc(OWN[x.user_id].full_name||OWN[x.user_id].email||'')}</small>`:''}</span><button class="dmv" data-dmv="${x.id}">🛒 Do košíku</button><button class="x" data-ddl="${x.id}" aria-label="Smazat">×</button></div>`).join('')}</div><button class="btn dall" id="dall">🛒 Vše do košíku (${A.length})</button>`:`<div class="mut dmt">Nic nechybí. Až něco dojde, zapiš to sem.</div>`):'')}
 async function dAdd(n){n=n.trim();if(!n)return;if(DH.some(x=>norm(x.name)==norm(n))){toast('„'+n+'“ už v seznamu je.');return}const x={id:crypto.randomUUID(),user_id:me.id,name:n,created_at:new Date().toISOString()};DH.push(x);render();const{error}=await sb.from('shop_home').insert(x);fail(error)}
 async function dDel(id){DH=DH.filter(x=>x.id!=id);render();const{error}=await sb.from('shop_home').delete().eq('id',id);fail(error)}
-async function dMove(ids){const M=DH.filter(x=>ids.includes(x.id));for(const x of M){const c=dCat(x.name);await add(x.name,'',c,null)}DH=DH.filter(x=>!ids.includes(x.id));render();const{error}=await sb.from('shop_home').delete().in('id',ids);fail(error);toast(M.length==1?'„'+M[0].name+'“ je v košíku.':M.length+' položek přesunuto do košíku.')}
+async function dMove(ids){const M=DH.filter(x=>ids.includes(x.id)),tg=DTGT&&L.some(z=>z.id==DTGT)?DTGT:cur,c0=cur;cur=tg;try{for(const x of M){const c=dCat(x.name);await add(x.name,'',c,null)}}finally{cur=c0}const tn=(L.find(z=>z.id==tg)||{}).name||'';DH=DH.filter(x=>!ids.includes(x.id));render();const{error}=await sb.from('shop_home').delete().in('id',ids);fail(error);toast(M.length==1?'„'+M[0].name+'“ je v košíku '+tn+'.':M.length+' položek přesunuto do košíku '+tn+'.')}
 document.addEventListener('click',e=>{const t=e.target.closest('#dtog,[data-dmv],[data-ddl],#dall');if(!t)return;if(t.id=='dtog'){DOPEN=!DOPEN;try{localStorage.setItem('kosik-dopen',DOPEN?'1':'0')}catch(_){}renderDH()}else if(t.dataset.dmv)dMove([t.dataset.dmv]);else if(t.dataset.ddl)dDel(t.dataset.ddl);else if(t.id=='dall')dMove(DH.map(x=>x.id))});
 document.addEventListener('input',e=>{if(e.target.id!='dn')return;const B=$('#dsug'),q=fold(e.target.value);const M=q?sugM(q):[];if(!M.length){B.classList.add('hide');B.innerHTML='';return}const on=new Set(DH.map(x=>norm(x.name)));B.innerHTML=M.map(r=>{const x=SECS.find(z=>z.s==r.s)||{l:''},o=on.has(norm(r.n));return `<button type="button" class="sg${o?' in':''}" data-dsg="${esc(r.n)}"><span class="sgn1">${esc(r.n)}</span><span class="sgs g-${SC[r.s]||''}">${x.l}</span>${o?'<span class="sgo">✓ už chybí</span>':''}</button>`}).join('');B.classList.remove('hide')});
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#dsug'))e.preventDefault()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dsg]');if(b){dAdd(b.dataset.dsg);setTimeout(()=>{const i=$('#dn');if(i){i.value='';i.focus()}},0)}});
+document.addEventListener('change',e=>{if(e.target.id=='dtgt')DTGT=e.target.value});
 document.addEventListener('submit',e=>{if(e.target.id!='df')return;e.preventDefault();const i=$('#dn');dAdd(i.value);i.value='';i.focus()});
 /* iOS: při otevřené klávesnici drž horní lištu v zorném poli */
 if(window.visualViewport){const vv=window.visualViewport,hd=()=>{const h=document.querySelector('header');if(!h)return;const o=Math.max(0,vv.offsetTop);h.style.transform=o>0.5?`translateY(${o}px)`:''};vv.addEventListener('scroll',hd);vv.addEventListener('resize',hd)}
