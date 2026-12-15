@@ -271,7 +271,7 @@ body{padding-top:var(--hh,56px)}
    <select id="sec" aria-label="Oddělení"></select>
   </form>
  </div>
- <div class="card hide" id="often"><h3>⭐ Často kupuješ</h3><div class="chips" id="chips"></div></div>
+ <div class="card hide" id="often"><button class="ctog" id="otog"><span>⭐ Často kupuješ</span><span id="ochev">▼</span></button><div class="chips" id="chips"></div></div>
  <div class="card" id="catl"></div>
  <div class="card" id="lcard"></div>
  <div class="flt" id="flt"></div>
@@ -302,7 +302,7 @@ let QF=null;function flushQ(){return QF||(QF=(async()=>{let n=0;try{while(naviga
 function offUI(){const b=document.getElementById('offb');if(!b)return;const n=QQ().filter(x=>me&&x.uid==me.id).length,off=!navigator.onLine;b.classList.toggle('hide',!off&&!n);b.textContent=off?'📴 Offline':'⏳ '+n;b.title=n?'Neodeslané změny: '+n:''}
 addEventListener('online',()=>{offUI();flushQ()});addEventListener('offline',offUI);setInterval(()=>{if(QQ().length)flushQ()},30000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-const VER='20261215154618';
+const VER='20261215154817';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -393,7 +393,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)load()
 
 
 /* Došlo doma: trvalý seznam věcí, které doma chybí */
-let DTGT=null,DH=[],DOPEN=localStorage.getItem('kosik-dopen')!='0';
+let OOPEN=localStorage.getItem('kosik-oopen')=='1',DTGT=null,DH=[],DOPEN=localStorage.getItem('kosik-dopen')!='0';
 const dCat=n=>{const k=norm(n),h=H[k];return h?h.cat:PS[k]?SC[PS[k]]:'potraviny'};
 function renderDH(){const D=$('#dcard');if(!D||!me)return;{const nb=document.querySelector('#nav [data-tab="doslo"] span');if(nb)nb.innerHTML='Došlo doma'+(DH.length?` <b class="nbg">${DH.length}</b>`:'')}const A=DH.slice().sort((a,b)=>a.name.localeCompare(b.name,'cs'));
  D.innerHTML=((true)?`<form id="df" class="addrow" autocomplete="off"><input id="dn" placeholder="Co doma došlo…" enterkeyhint="done" aria-label="Co došlo"><button class="btn addb" type="submit" aria-label="Přidat">＋</button><div id="dsug" class="sugbox hide"></div></form>`+(A.length?`<div class="dtg"><span class="mut">Přesunout do:</span><select id="dtgt" aria-label="Cílový košík">${L.slice().sort((a,b)=>ts(b.created_at)-ts(a.created_at)).map(l=>`<option value="${l.id}"${l.id==(DTGT&&L.some(z=>z.id==DTGT)?DTGT:cur)?' selected':''}>${esc(l.name)}${l.id==cur?' (otevřený)':''}${l.user_id!=me.id&&OWN[l.user_id]?' · '+esc(OWN[l.user_id].full_name||OWN[l.user_id].email||''):''}</option>`).join('')}</select></div><div class="dls">${A.map(x=>`<div class="drw"><span class="dnm">${esc(x.name)}${x.user_id!=me.id&&OWN[x.user_id]?`<small class="mut"> · ${esc(OWN[x.user_id].full_name||OWN[x.user_id].email||'')}</small>`:''}</span><button class="dmv" data-dmv="${x.id}">🛒 Do košíku</button><button class="x" data-ddl="${x.id}" aria-label="Smazat">×</button></div>`).join('')}</div><button class="btn dall" id="dall">🛒 Vše do košíku (${A.length})</button>`:`<div class="mut dmt">Nic nechybí. Až něco dojde, zapiš to sem.</div>`):'')}
@@ -563,7 +563,7 @@ function render(){cacheSave();renderDH();
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab==TAB));const w=$('#who');if(w)w.textContent=me?((P&&P.full_name)||me.email||''):'';renderCat()}
  const on=new Set(IL().filter(i=>!i.done).map(i=>norm(i.name)));
  const F=Object.values(H).filter(v=>!on.has(v.key)).sort((a,b)=>b.n-a.n||ts(b.last_at)-ts(a.last_at)).slice(0,12);
- $('#often').classList.toggle('hide',!F.length);
+ $('#often').classList.toggle('hide',!F.length);$('#chips').classList.toggle('hide',!OOPEN);$('#ochev').textContent=OOPEN?'▲':'▼';$('#often').classList.toggle('ofc',!OOPEN);
  $('#chips').innerHTML=F.map(v=>`<button class="chip" data-h="${esc(v.key)}">${esc(v.name)}</button>`).join('');
  $('#sug').innerHTML=Object.values(H).map(v=>`<option value="${esc(v.name)}">`).join('');
 }
@@ -631,6 +631,7 @@ $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   else if(b.dataset.qu){E.querySelectorAll('.units button').forEach(x=>x.classList.toggle('on',x==b))}
   else if(b.dataset.qs)setQty(id,fq(v(),cu()));else if(b.dataset.qc)setQty(id,'');return}
  if(b.dataset.t||b.dataset.d||b.dataset.bio)QE=null; if(b.dataset.t){const it=I.find(i=>i.id==b.dataset.t);if(it&&it.done)toggle(b.dataset.t)}else if(b.dataset.d)del(b.dataset.d);else if(b.id=='clr'){if(!b.dataset.s){b.dataset.s=1;b.textContent='Opravdu ukončit nákup?';return}finish()}};
+$('#otog').onclick=()=>{OOPEN=!OOPEN;try{localStorage.setItem('kosik-oopen',OOPEN?'1':'0')}catch(e){}render()};
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=H[b.dataset.h];if(h)add(h.name,'',h.cat,h.sec)};
 $('#pcq').oninput=e=>{PQ=e.target.value;PED=null;renderCat()};
 $('#pccats').onclick=e=>{const b=e.target.closest('button');if(!b)return;PCAT=b.dataset.pc;PQ='';$('#pcq').value='';PED=null;renderCat()};
