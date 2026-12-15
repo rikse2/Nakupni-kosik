@@ -304,7 +304,7 @@ let QF=null;function flushQ(){return QF||(QF=(async()=>{let n=0;try{while(naviga
 function offUI(){const b=document.getElementById('offb');if(!b)return;const n=QQ().filter(x=>me&&x.uid==me.id).length,off=!navigator.onLine;b.classList.toggle('hide',!off&&!n);b.textContent=off?'📴 Offline':'⏳ '+n;b.title=n?'Neodeslané změny: '+n:''}
 addEventListener('online',()=>{offUI();flushQ()});addEventListener('offline',offUI);setInterval(()=>{if(QQ().length)flushQ()},30000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-const VER='20261215174135';
+const VER='20261215174241';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -574,7 +574,7 @@ function render(){cacheSave();renderDH();
  $('#ph').innerHTML=`<h2>🕘 Historie nákupů</h2>`+(T.length?T.map(t=>`<div class="card"><div class="lrow"><div style="flex:1;min-width:0"><b>${esc(dcz(t.finished_at))}</b>${t.list_name||own(t.user_id)?`<div class="mut hit" style="font-weight:700">${esc(t.list_name||'')}${own(t.user_id)?' · 👤 '+esc(own(t.user_id)):''}</div>`:''}</div><span class="mut">${npol(t.items.length)}</span></div><div class="mut" style="margin-top:4px">${t.items.map(i=>esc(i.name)+((i.tags||[]).includes('bio')?' BIO':'')+(i.qty?' ('+esc(i.qty)+')':'')).join(', ')}</div><div class="lrow" style="margin-top:8px"><button class="sbtn" data-re="${t.id}" style="flex:1">Použít znovu</button><button class="x" data-td="${t.id}" aria-label="Smazat z historie">×</button></div></div>`).join(''):`<div class="card empty"><b>🕘</b><span class="mut">Zatím žádný nákup. Až v obchodě odškrtáš věci, dej „✅ Ukončit nákup“ a nákup se uloží sem.</span></div>`);
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab==TAB));const w=$('#who');if(w)w.textContent=me?((P&&P.full_name)||me.email||''):'';renderCat()}
  const on=new Set(IL().filter(i=>!i.done).map(i=>norm(i.name)));
- const F=Object.values(H).filter(v=>!on.has(v.key)).sort((a,b)=>b.n-a.n||ts(b.last_at)-ts(a.last_at)).slice(0,10);
+ const F=Object.values(H).filter(v=>!on.has(v.key)).sort((a,b)=>b.n-a.n||ts(b.last_at)-ts(a.last_at)).slice(0,20);
  $('#often').classList.toggle('hide',!F.length);$('#chips').classList.toggle('hide',!OOPEN);$('#ochev').innerHTML=OOPEN?'<span class="tgk ox">✕</span>':tglH(false);$('#often').classList.toggle('ofc',!OOPEN);
  $('#chips').innerHTML=F.map(v=>`<button class="chip" data-h="${esc(v.key)}">${esc(v.name)}</button>`).join('');
  $('#sug').innerHTML=Object.values(H).map(v=>`<option value="${esc(v.name)}">`).join('');
