@@ -311,7 +311,7 @@ function offUI(){const b=document.getElementById('offb');if(!b)return;const n=QQ
 addEventListener('online',()=>{offUI();flushQ()});addEventListener('offline',offUI);setInterval(()=>{if(QQ().length)flushQ()},30000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 const FAMSVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19 20" aria-hidden="true"><circle cx="3.3" cy="4.4" r="3.2" fill="#3b82f6"/><path d="M0.2999999999999998 16.200000000000003 v-5.0 a3.0 3.0 0 0 1 6 0 v5.0 z" fill="#3b82f6"/><circle cx="15.7" cy="4.4" r="3.2" fill="#e11d74"/><path d="M12.7 16.200000000000003 v-5.0 a3.0 3.0 0 0 1 6 0 v5.0 z" fill="#e11d74"/><circle cx="9.5" cy="8.704" r="2.304" fill="#f59e0b"/><path d="M7.34 17.2 v-3.5999999999999996 a2.16 2.16 0 0 1 4.32 0 v3.5999999999999996 z" fill="#f59e0b"/></svg>';
-const VER='202612152044';
+const VER='202612152048';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1]))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
