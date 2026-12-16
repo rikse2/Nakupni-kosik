@@ -956,7 +956,7 @@ function mQty(w){w=w.toLocaleLowerCase('cs');if(/^\d+([.,]\d+)?$/.test(w))return
 function mParse(txt,voice){const N=mNames(),out=[];const parts=txt.split(MSEP).map(x=>x.trim()).filter(Boolean);
  const push=(name,q,u)=>{name=name.trim().replace(/[.!?]+$/,'');if(!name)return;const r=mFind(name,N);out.push({n:r?r.n:name,s:r?r.s:null,q,u})};
  for(const p of parts){let W=p.split(/\s+/),q=0,u='';const u0=QU[W[0].toLocaleLowerCase('cs')];if(W.length>1&&!mQty(W[0])&&/^(kilo|litr|balení)$/i.test(W[0])&&u0){q=1;u=u0;W=W.slice(1)}const q0=mQty(W[0]);if(q0&&W.length>1){q=q0;W=W.slice(1);if(QU[W[0]&&W[0].toLocaleLowerCase('cs')]&&W.length>1){u=QU[W[0].toLocaleLowerCase('cs')];W=W.slice(1)}}
-  const whole=W.join(' ');if(!voice||parts.length>1||W.length<2||mFind(whole,N)){push(whole,q,u);continue}
+  const whole=W.join(' ');if(!voice||W.length<2||mFind(whole,N)){push(whole,q,u);continue}
   // diktát bez čárek: hledej po slovech nejdelší známé názvy
   let i=0,buf=[];const fl=()=>{if(buf.length){push(buf.join(' '),q,u);q=0;u='';buf=[]}};
   while(i<W.length){const qq=mQty(W[i]);if(qq&&i+1<W.length){fl();q=qq;i++;const uu=QU[W[i].toLocaleLowerCase('cs')];if(uu&&i+1<W.length){u=uu;i++}continue}
@@ -969,15 +969,15 @@ function multiTry(txt,voice){const t=(txt||'').trim();if(!t)return false;const k
  $('#nm').value='';FBIO=false;SECN=false;SECV='';$('#secw').classList.add('hide');$('#sugbox').classList.add('hide');$('#nm').blur();
  const msg=(nw.length?'Přidáno '+nw.length+': '+nw.map(a=>a.n+(a.q?' ('+fq(a.q,a.u||'ks')+')':'')).join(', ')+(unk.length?' · do Ostatní: '+unk.join(', '):''):'')+(dup.length?(nw.length?' · ':'')+'⚠️ Už v košíku: '+dup.join(', '):'');if(dup.length){toast(msg);const d=$('.off');if(d)d.style.background='oklch(0.55 0.15 60)';hap()}else toastOk(msg);return true}
 {const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$('#nmic');if(SR&&b){b.classList.remove('hide');let R=null,act=false,fin='',wd=null,got=false,T0=0,RT=0,SPUSED=false;const ph0=$('#nm').placeholder;
- const ui=on=>{b.classList.toggle('rec',on);$('#nm').placeholder=on?'Poslouchám… třeba „mléko, dva rohlíky a banány“':ph0};
+ const ui=on=>{b.classList.toggle('rec',on);$('#nm').placeholder=on?'Poslouchám… řekni položky, pak chvilku ticho':ph0};
  const finish=()=>{if(!act)return;act=false;SPUSED=true;clearTimeout(wd);ui(false);{const r=R;R=null;if(r){try{r.abort()}catch(_){}}}const t=fin.trim();fin='';if(t){if(!multiTry(t,true)){$('#nm').value=t;sugShow()}}else{$('#nm').value='';if(!got)toast('Nic jsem neslyšel, zkus to znovu.')}};
  const arm=ms=>{clearTimeout(wd);wd=setTimeout(finish,ms)};
- const mk=()=>{const r=new SR();r.lang='cs-CZ';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-  r.onresult=e=>{if(!act||r!==R)return;let t='',fl=false;for(let k=0;k<e.results.length;k++){t+=e.results[k][0].transcript;if(e.results[k].isFinal)fl=true}fin=t;got=true;$('#nm').value=t;if(fl)setTimeout(finish,250);else arm(2500)};
+ const mk=()=>{const r=new SR();r.lang='cs-CZ';r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+  r.onresult=e=>{if(!act||r!==R)return;let t='';for(let k=0;k<e.results.length;k++){const x=String(e.results[k][0].transcript||'').trim();if(!x)continue;if(t&&x.toLocaleLowerCase('cs').startsWith(t.toLocaleLowerCase('cs')))t=x;else if(!t.toLocaleLowerCase('cs').endsWith(x.toLocaleLowerCase('cs')))t=(t?t+' ':'')+x}fin=t;got=true;$('#nm').value=t;arm(2200)};
   r.onerror=e=>{if(r!==R)return;const c=e.error||'';if(c=='not-allowed'||c=='service-not-allowed')toast('Mikrofon není povolený. Povol ho v prohlížeči, nebo použij mikrofon na klávesnici.');else if(c=='network')toast('Diktování potřebuje internet.');else if(c&&c!='no-speech'&&c!='aborted')toast('Diktování selhalo ('+c+').');if(c!='no-speech')got=true;finish()};
   r.onend=()=>{if(r!==R)return;if(act&&!got&&Date.now()-T0<1500&&!RT){RT=1;R=null;setTimeout(()=>{if(!act)return;try{R=mk();R.start()}catch(_){finish()}},150);return}finish()};return r};
  b.addEventListener('pointerdown',e=>e.preventDefault());
- b.onclick=()=>{if(act){finish();return}if(IOSH&&SPUSED){const n=$('#nm');n.value='';n.focus();toast('🎤 Klepni na mikrofon na klávesnici a diktuj, mezi položkami řekni „čárka“. Pak dej Enter.');return}fin='';got=false;act=true;ui(true);arm(12000);
+ b.onclick=()=>{if(act){finish();return}if(IOSH&&SPUSED){toast('🎤 iPhone dovolí diktovat jen jednou. Pro další diktování zavři a znovu otevři aplikaci.');return}fin='';got=false;act=true;ui(true);arm(9000);
   T0=Date.now();RT=0;const old=R;R=null;if(old){try{old.abort()}catch(_){}}const go=()=>{R=mk();R.start()};
   try{go()}catch(e1){R=null;try{go()}catch(e2){act=false;clearTimeout(wd);ui(false);toast('Diktování nejde spustit ('+(e2&&e2.name||'chyba')+'). Zkus to za chvilku.')}}}}}
 /* 🗂️ šablony: uložený seznam položek, jedním ťuknutím do košíku (tabulka shop_tpl, sdílí rodina) */
