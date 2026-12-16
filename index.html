@@ -358,7 +358,7 @@ function svUpd(){const off=!navigator.onLine||(me&&QQ().some(x=>x.uid==me.id));d
 addEventListener('online',()=>{offUI();svUpd();Promise.resolve(flushQ()).then(svUpd)});addEventListener('offline',()=>{offUI();svUpd()});setInterval(()=>{if(QQ().length)flushQ()},30000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v='+VER).catch(()=>{}));
 const FAMSVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19 20" aria-hidden="true"><circle cx="3.3" cy="4.4" r="3.2" fill="#3b82f6"/><path d="M0.2999999999999998 16.200000000000003 v-5.0 a3.0 3.0 0 0 1 6 0 v5.0 z" fill="#3b82f6"/><circle cx="15.7" cy="4.4" r="3.2" fill="#e11d74"/><path d="M12.7 16.200000000000003 v-5.0 a3.0 3.0 0 0 1 6 0 v5.0 z" fill="#e11d74"/><circle cx="9.5" cy="8.704" r="2.304" fill="#f59e0b"/><path d="M7.34 17.2 v-3.5999999999999996 a2.16 2.16 0 0 1 4.32 0 v3.5999999999999996 z" fill="#f59e0b"/></svg>';
-const BLD='218';const VER='202612161845';
+const BLD='219';const VER='202612161847';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk=1',{cache:'no-cache'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1])){try{sessionStorage.setItem('kosik-keep',JSON.stringify({tab:typeof TAB=='string'?TAB:'kosik',acc:!!document.querySelector('#acc.accon'),y:scrollY}))}catch(_){}location.replace(location.pathname+'?v='+m[1])}}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -968,16 +968,18 @@ function multiTry(txt,voice){const t=(txt||'').trim();if(!t)return false;const k
  const unk=[];A.forEach(a=>{const sc=a.s||secOf(a.n,'ostatni');if(!a.s)unk.push(a.n);const u=a.u||'ks';add(a.n,a.q?fq(a.q,u):'',SC[sc],sc)});
  $('#nm').value='';FBIO=false;SECN=false;SECV='';$('#secw').classList.add('hide');$('#sugbox').classList.add('hide');$('#nm').blur();
  toastOk('Přidáno '+A.length+': '+A.map(a=>a.n+(a.q?' ('+fq(a.q,a.u||'ks')+')':'')).join(', ')+(unk.length?' · do Ostatní: '+unk.join(', '):''));return true}
-{const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$('#nmic');if(SR&&b){b.classList.remove('hide');let rec=null,fin='',fdone=true,wd=null;const ph0=$('#nm').placeholder;
- const finish=()=>{if(fdone)return;fdone=true;clearTimeout(wd);b.classList.remove('rec');$('#nm').placeholder=ph0;const r=rec;rec=null;if(r){r.onend=r.onresult=r.onerror=null;try{r.abort()}catch(_){}}const t=fin.trim();fin='';if(t){if(!multiTry(t,true)){$('#nm').value=t;sugShow()}}else $('#nm').value=''};
+{const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$('#nmic');if(SR&&b){b.classList.remove('hide');let R=null,act=false,fin='',wd=null,got=false;const ph0=$('#nm').placeholder;
+ const ui=on=>{b.classList.toggle('rec',on);$('#nm').placeholder=on?'Poslouchám… třeba „mléko, dva rohlíky a banány“':ph0};
+ const finish=()=>{if(!act)return;act=false;clearTimeout(wd);ui(false);try{R&&R.stop()}catch(_){}const t=fin.trim();fin='';if(t){if(!multiTry(t,true)){$('#nm').value=t;sugShow()}}else{$('#nm').value='';if(!got)toast('Nic jsem neslyšel, zkus to znovu.')}};
  const arm=ms=>{clearTimeout(wd);wd=setTimeout(finish,ms)};
+ const mk=()=>{const r=new SR();r.lang='cs-CZ';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  r.onresult=e=>{if(!act||r!==R)return;let t='',fl=false;for(let k=0;k<e.results.length;k++){t+=e.results[k][0].transcript;if(e.results[k].isFinal)fl=true}fin=t;got=true;$('#nm').value=t;if(fl)setTimeout(finish,250);else arm(2500)};
+  r.onerror=e=>{if(r!==R)return;const c=e.error||'';if(c=='not-allowed'||c=='service-not-allowed')toast('Mikrofon není povolený. Povol ho v prohlížeči, nebo použij mikrofon na klávesnici.');else if(c=='network')toast('Diktování potřebuje internet.');else if(c&&c!='no-speech'&&c!='aborted')toast('Diktování selhalo ('+c+').');if(c!='no-speech')got=true;finish()};
+  r.onend=()=>{if(r===R)finish()};return r};
  b.addEventListener('pointerdown',e=>e.preventDefault());
- b.onclick=()=>{if(!fdone){finish();return}let r;try{r=new SR()}catch(_){toast('Diktování tady nejde. Zkus mikrofon na klávesnici.');return}rec=r;fdone=false;fin='';r.lang='cs-CZ';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-  b.classList.add('rec');$('#nm').placeholder='Poslouchám… třeba „mléko, dva rohlíky a banány“';arm(12000);
-  r.onresult=e=>{let t='',fl=false;for(let k=0;k<e.results.length;k++){t+=e.results[k][0].transcript;if(e.results[k].isFinal)fl=true}fin=t;$('#nm').value=t;if(fl)setTimeout(finish,250);else arm(2500)};
-  r.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed')toast('Mikrofon není povolený. Povol ho v Nastavení, nebo použij mikrofon na klávesnici.');else if(e.error=='no-speech'&&!fin)toast('Nic jsem neslyšel, zkus to znovu.');finish()};
-  r.onend=finish;
-  try{r.start()}catch(_){finish()}}}}
+ b.onclick=()=>{if(act){finish();return}fin='';got=false;act=true;ui(true);arm(12000);
+  const go=()=>{if(!R)R=mk();R.start()};
+  try{go()}catch(e1){try{R&&R.abort()}catch(_){}R=null;try{go()}catch(e2){act=false;clearTimeout(wd);ui(false);toast('Diktování nejde spustit ('+(e2&&e2.name||'chyba')+'). Zkus to za chvilku.')}}}}}
 /* 🗂️ šablony: uložený seznam položek, jedním ťuknutím do košíku (tabulka shop_tpl, sdílí rodina) */
 let TPL=[],TFORM=null;try{TPL=JSON.parse(localStorage.getItem('kosik-tpl')||'[]')}catch(_){}
 async function tplLoad(){const{data,error}=await sb.from('shop_tpl').select('*').order('name');if(error)return;TPL=(data||[]).map(t=>Object.assign(t,{items:Array.isArray(t.items)?t.items:[]}));try{localStorage.setItem('kosik-tpl',JSON.stringify(TPL))}catch(_){}if(TAB=='seznamy')render()}
