@@ -928,7 +928,7 @@ document.addEventListener('keydown',e=>{if(e.key!='Escape'||e.isComposing)return
  else if(q('#sugbox:not(.hide)'))q('#sugbox').classList.add('hide');
  else if(q('#dsug:not(.hide)'))q('#dsug').classList.add('hide');
  else if(SHOP&&q('#sfx'))q('#sfx').click();
- else if(SHOP)q('#sback').click();
+ else if(SHOP){if(STP){STP=false;renderShop()}else h=0}
  else if(SELM)go(TAB);
  else if(q('#acc.accon'))go(TAB);
  else h=0;
