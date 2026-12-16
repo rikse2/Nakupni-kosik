@@ -9,3 +9,8 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET')return;co
  if(/cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com/.test(u.hostname)){ // knihovny a písmo: z cache, na pozadí obnovit
   e.respondWith((async()=>{const c=await caches.open(C),m=await c.match(r);const f=fetch(r).then(n=>{if(n.ok||n.type=='opaque')c.put(r,n.clone());return n}).catch(()=>m);return m||f})())}
 });
+// 🔔 připomínka nedokončeného nákupu
+self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){d={title:'🛒 Nákupní košík',body:e.data?e.data.text():''}}
+ e.waitUntil(self.registration.showNotification(d.title||'🛒 Nákupní košík',{body:d.body||'',tag:d.tag||'kosik',icon:'./icon-192.png',badge:'./icon-192.png',data:{url:d.url||'./'}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const url=new URL((e.notification.data&&e.notification.data.url)||'./',self.registration.scope).href,l=new URL(url).searchParams.get('l');
+ e.waitUntil((async()=>{const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const c of cs){if(c.url.startsWith(self.registration.scope)){await c.focus();if(l)c.postMessage({kosikList:l});return}}await self.clients.openWindow(url)})())});
