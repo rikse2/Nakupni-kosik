@@ -106,6 +106,7 @@ nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:cen
 nav button.on{background:#fff;color:var(--pri)}
 @media(min-width:700px){nav{max-width:640px;box-sizing:border-box;margin:0 auto;border-radius:20px 20px 0 0}}
 html,body,*{-webkit-tap-highlight-color:transparent}
+html[data-fs="s"]{--mz:.9}html[data-fs="m"]{--mz:1.12}html[data-fs="l"]{--mz:1.3}body:has(.nwq)::after{content:"";position:fixed;inset:0;background:oklch(0 0 0/45%);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);z-index:62}.nwq{position:fixed;left:calc((100vw - min(92vw,420px))/2/var(--mz,1));top:calc(28vh/var(--mz,1));width:calc(min(92vw,420px)/var(--mz,1));box-sizing:border-box;margin:0!important;z-index:63;box-shadow:0 12px 32px -8px oklch(0 0 0/40%);padding:12px 14px!important}
 #kblk #shopgo{flex-direction:column!important;gap:3px!important}#shopgo .sgl{font-size:11px;line-height:1.05;font-weight:800;color:#fff;letter-spacing:-.1px}#kblk #shopgo .ic svg{width:40px!important;height:40px!important;transform:translate(2px,1px)!important}#kblk #shopgo .ic{font-size:0!important;line-height:0!important;width:auto!important;height:auto!important}#kblk:has(#often.hide) #shopgo{gap:2px!important;padding:0 2px!important}#kblk:has(#often.hide) #shopgo .sgl{font-size:9px;letter-spacing:-.2px}#kblk:has(#often.hide) #shopgo .ic svg{width:27px!important;height:27px!important;transform:translate(1px,1px)!important}
 .accsep{margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)}
 #acc.accon{background:#fff!important;border-color:#fff!important;box-shadow:0 0 0 2px #fff,0 2px 8px -2px oklch(0 0 0/40%)!important}
@@ -782,4 +783,6 @@ const ICR=new RegExp('('+Object.keys(ICK).sort((a,b)=>b.length-a.length).map(k=>
 function icify(root){if(!ICM||!root)return;const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;if(!p||/^(OPTION|SELECT|TEXTAREA|INPUT|SCRIPT|STYLE|TITLE)$/.test(p.nodeName)||p.closest&&p.closest('svg,.noic'))return 2;ICR.lastIndex=0;return ICR.test(n.data)?1:2}});const ns=[];while(tw.nextNode())ns.push(tw.currentNode);
  ns.forEach(n=>{const f=document.createDocumentFragment();let last=0,m;ICR.lastIndex=0;const t=n.data;while((m=ICR.exec(t))){if(m.index>last)f.append(t.slice(last,m.index));const s=document.createElement('i');s.className='ic';s.innerHTML=ICM[ICK[m[1]]];f.append(s);last=m.index+m[0].length}if(last<t.length)f.append(t.slice(last));n.replaceWith(f)})}
 if(ICM){icify(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type=='characterData')icify(m.target.parentNode);else m.addedNodes.forEach(n=>n.nodeType==3?icify(n.parentNode):n.nodeType==1&&icify(n))})).observe(document.body,{childList:true,subtree:true,characterData:true})}
+
+document.addEventListener('click',e=>{if(NW&&(e.target===document.body||e.target===document.documentElement)){NW=false;render()}});
 </script></body></html>
