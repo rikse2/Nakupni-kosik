@@ -911,4 +911,23 @@ function fltApply(){const lq=fnz(LQ.trim()),hq=fnz(HQ.trim());
 $('#ph').addEventListener('click',e=>{if(e.target.id=='hsrt'){srtNext('kosik-hsort');render()}});
 
 async function allDone(ids,v){const X=I.filter(i=>ids.includes(i.id));if(!X.length)return;const at=v?new Date().toISOString():null;X.forEach(x=>{x.done=v;x.done_at=at});render();if(SHOP)renderShop();const{error}=await sb.from('shop_items').update({done:v,done_at:at}).in('id',ids);fail(error);if(!error&&v)undoT('Označeno '+npol(X.length)+' jako koupené',()=>allDone(ids,false))}
+
+document.addEventListener('keydown',e=>{if(e.key!='Escape'||e.isComposing)return;const q=x=>document.querySelector(x);let h=1;
+ if(q('#spk'))spkClose();
+ else if(q('#cnew')){cnewClose();render()}
+ else if(q('#npk [data-npx]'))q('#npk [data-npx]').click();
+ else if(q('#hlpov'))hlpClose();
+ else if(q('#hdet'))hdClose();
+ else if(NW){NW=false;render()}
+ else if(LSO){LSO=false;render()}
+ else if(OOPEN){OOPEN=false;try{localStorage.setItem('kosik-oopen','0')}catch(_){}render()}
+ else if(QE||PED!=null)q('#qov').click();
+ else if(q('#sugbox:not(.hide)'))q('#sugbox').classList.add('hide');
+ else if(q('#dsug:not(.hide)'))q('#dsug').classList.add('hide');
+ else if(SHOP&&q('#sfx'))q('#sfx').click();
+ else if(SHOP)q('#sback').click();
+ else if(SELM)go(TAB);
+ else if(q('#acc.accon'))go(TAB);
+ else h=0;
+ if(h){e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}});
 </script></body></html>
