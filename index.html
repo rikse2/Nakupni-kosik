@@ -33,6 +33,7 @@ input{width:100%;box-sizing:border-box;font:inherit;font-size:20px;height:56px;p
 .btn{width:100%;font:inherit;font-size:20px;font-weight:800;padding:14px;margin-top:10px;border:0;border-radius:16px;background:var(--pri);color:#fff}
 .btn.sec{background:transparent;color:var(--bad);border:2px solid var(--bad);font-size:17px;padding:10px}
 .flt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}.flt button{font-size:14px;padding:8px 2px}
+.kdn{display:flex;justify-content:space-between;align-items:center;width:100%;margin:10px 0 4px;padding:7px 10px;border:1px dashed var(--bd);border-radius:10px;background:transparent;color:var(--mut);font:600 12px inherit;font-family:inherit;cursor:pointer}.kdn span{color:var(--pri);font-weight:700}
 .psep{font-size:13px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px;padding-left:8px;border-left:4px solid}
 .psep:first-child{margin-top:0}
 .it{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd)}.it:last-child{border:0}
@@ -521,6 +522,7 @@ addEventListener('pointermove',e=>{if(!DG)return;e.preventDefault();DGT.y=e.clie
 const dgEnd=()=>{if(!DG)return;DG.classList.remove('drg');DG=null;const n=$('#stn');if(n)STE.name=n.value;STE.ord=[...$('#stlist').children].map(r=>r.dataset.so)};
 addEventListener('pointerup',dgEnd);addEventListener('pointercancel',dgEnd);
 addEventListener('touchmove',e=>{if(DG)e.preventDefault()},{passive:false});
+let KDN=false;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kdn]');if(!b)return;KDN=!KDN;render()});
 function renderShop(){const S=$('#shop');if(!S||!me)return;const A=IL(),todo=A.filter(i=>!i.done),done=A.filter(i=>i.done).sort((a,b)=>ts(b.done_at)-ts(a.done_at));
  const r=x=>`<button class="sit${x.done?' done':''}" data-st="${x.id}"><span class="box">${x.done?'✓':''}</span><span class="nm">${esc(x.name)}${(x.tags||[]).includes('bio')?' <span class="bio">BIO</span>':''}${x.note?`<small class="snt">📝 ${esc(x.note)}</small>`:''}</span>${x.qty?`<span class="q">${esc(x.qty)}</span>`:''}</button>`;
  let h='';secOrder().forEach(x=>{const M=todo.filter(i=>ec(i)==x.c&&secOf(i.name,x.c,i.sec)==x.s).sort((a,b)=>a.name.localeCompare(b.name,'cs'));if(M.length)h+=`<div class="sgrp g-${x.c} big"><div class="sgh"><span>${x.l}</span><button type="button" class="sall" data-sall="${M.map(i=>i.id).join(',')}">✓ vše</button><span class="sgn">${M.length}</span></div>${M.map(r).join('')}</div>`});const sc=stCur();
@@ -643,7 +645,7 @@ function render(){cacheSave();renderDH();
   CV().forEach(k=>{const L=todo.filter(i=>ec(i)==k.c).sort((a,b)=>a.name.localeCompare(b.name,'cs'));if(!L.length)return;h+=`<div class="psep" style="border-color:${COL[k.c]}">${k.l.replace(/^\S+ /,'')}</div>`;
    SX(k.c).forEach(x=>{const M=L.filter(i=>secOf(i.name,k.c,i.sec)==x.s);if(M.length)h+=`<div class="sgrp g-${k.c}"><div class="sgh"><span>${x.l}</span><span class="sgn">${M.length}</span></div>${M.map(row).join('')}</div>`})});
   {const A=IL();let sum=0,np=0,ne=0;A.forEach(i=>{if(i.price!=null){sum+=Number(i.price);np++}else{const e=estOf(i);if(e){sum+=e;ne++}}});if(np+ne)h+=`<div class="svrow"><div class="tot tot1"><span>💰 Odhad útraty</span><b>${ne?'≈ ':''}${kc(Math.round(sum))}</b></div>${(()=>{const pq=me&&QQ().some(x=>x.uid==me.id);return !navigator.onLine||pq?'<span class="svst svoff" title="Změny se uloží, až budeš online">☁️ Offline</span>':'<span class="svst" title="Každá změna se ukládá automaticky">✓ Uloženo</span>'})()}</div>`}
-  if(done.length)h+=`<div class="psep" style="border-color:var(--ok)">V košíku (${done.length})</div>`+done.map(row).join('')+``;
+  if(done.length)h+=`<button type="button" class="kdn" data-kdn="1">✓ Už koupeno v obchodě (${done.length}) <span>${KDN?'skrýt ▴':'zobrazit ▾'}</span></button>`+(KDN?done.map(row).join(''):'');
  }
  if((todo.length||done.length)&&!h.includes('svst'))h+=`<div class="svrow" style="justify-content:flex-end">${(()=>{const pq=me&&QQ().some(x=>x.uid==me.id);return !navigator.onLine||pq?'<span class="svst svoff" title="Změny se uloží, až budeš online">☁️ Offline</span>':'<span class="svst" title="Každá změna se ukládá automaticky">✓ Uloženo</span>'})()}</div>`;
  $('#list').innerHTML=h;{const L=$('#list'),t=L.querySelector('.akt');if(t){const tr=t.getBoundingClientRect();L.querySelectorAll('.sgrp .sgh').forEach(ps=>{if(!ps.parentNode.querySelector('.akt'))return;const d=document.createElement('span');d.className='akh';d.textContent='kupi.cz';ps.appendChild(d);d.style.left=((tr.left-ps.getBoundingClientRect().left+tr.width/2)/(parseFloat(getComputedStyle(document.querySelector('main')).zoom)||1))+'px'})}}
