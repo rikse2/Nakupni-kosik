@@ -850,7 +850,7 @@ function selDeco(){const box=SELM=='l'?$('#pl'):SELM=='t'?$('#ph'):null;
  if(!box)return;box.classList.add('selm');const at=SELM=='l'?'lo':'hd';box.querySelectorAll(`[data-${at}]`).forEach(c=>{const id=c.dataset[at];c.classList.toggle('selon',SELS.has(id));if(!c.querySelector('.sck')){const s=document.createElement('span');s.className='sck';c.querySelector('.lrow').prepend(s)}});
  let bar=box.querySelector('.selbar');if(!bar){bar=document.createElement('div');bar.className='selbar';box.appendChild(bar)}const n=SELS.size,all=box.querySelectorAll(`[data-${at}]`).length;
  bar.innerHTML=`<button type="button" class="sbtn lnk2" data-sela="1">${n==all?'Zrušit výběr':'Vybrat vše'}</button><button type="button" class="sbtn selgo" data-seld="1"${n?'':' disabled'}>🗑 Smazat ${n||''}</button>`}
-const _render0=render;render=function(){_render0.apply(this,arguments);selDeco()};
+const _render0=render;render=function(){_render0.apply(this,arguments);selDeco()};const _go0=go;go=function(){if(SELM){SELM=null;SELS.clear();['#pl','#ph'].forEach(s=>{const el=$(s);if(el)el.classList.remove('selm')})}return _go0.apply(this,arguments)};
 ['#pl','#ph'].forEach(s=>{const el=$(s);if(!el)return;el.addEventListener('click',async e=>{const m=e.target.closest('[data-selm]');if(m){SELM=SELM==m.dataset.selm?null:m.dataset.selm;SELS.clear();el.classList.remove('selm');render();e.stopImmediatePropagation();return}
  if(!SELM)return;const at=SELM=='l'?'lo':'hd';const a=e.target.closest('[data-sela]');const d=e.target.closest('[data-seld]');
  if(a){const ids=[...el.querySelectorAll(`[data-${at}]`)].map(c=>c.dataset[at]);if(SELS.size==ids.length)SELS.clear();else ids.forEach(i=>SELS.add(i));render();e.stopImmediatePropagation();return}
