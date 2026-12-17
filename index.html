@@ -345,7 +345,7 @@ html[data-fs="s"] #pc #pcq,html[data-fs="s"] #app #sec,html[data-fs="s"] main #p
  <div id="pc" class="hide"><h2>🗃️ Sortiment</h2><div id="pcmode"></div><div class="mut" style="margin:-4px 0 8px"><span id="pcsub"></span><span id="pchint"> Klepnutím na položku ji přejmenuješ nebo přesuneš, × ji smaže.</span></div><div class="pcqrow"><input id="pcq" placeholder="Hledat v sortimentu…" autocomplete="off" aria-label="Hledat"><button type="button" class="btn addb" id="pcadd" aria-label="Přidat položku do sortimentu" title="Přidat položku do sortimentu">＋</button></div><div class="cats" id="pccats"></div><div id="pcl"></div></div>
 </main>
 <div id="qov" class="hide"></div><nav id="nav" class="hide"><button data-tab="kosik">🛒<span>Košík</span></button><button data-tab="doslo">🏠<span>Došlo doma</span></button><button data-tab="sortiment">🗃️<span>Sortiment</span></button><button data-tab="seznamy">📚<span>Košíky</span></button></nav>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="vendor/supabase-2.45.4.js"></script>
 <script src="data.js?h=27d49015"></script>
 <script>
 /* po >60 min nečinnosti (i při zavřené aplikaci) se přihlášení zahodí ještě před startem */
@@ -367,7 +367,7 @@ function svUpd(){const off=!navigator.onLine||(me&&QQ().some(x=>x.uid==me.id));d
 addEventListener('online',()=>{offUI();svUpd();Promise.resolve(flushQ()).then(svUpd)});addEventListener('offline',()=>{offUI();svUpd()});setInterval(()=>{if(QQ().length)flushQ()},30000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v='+VER).catch(()=>{}));
 const FAMSVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19 20" aria-hidden="true"><circle cx="3.3" cy="4.4" r="3.2" fill="#3b82f6"/><path d="M0.2999999999999998 16.200000000000003 v-5.0 a3.0 3.0 0 0 1 6 0 v5.0 z" fill="#3b82f6"/><circle cx="15.7" cy="4.4" r="3.2" fill="#e11d74"/><path d="M12.7 16.200000000000003 v-5.0 a3.0 3.0 0 0 1 6 0 v5.0 z" fill="#e11d74"/><circle cx="9.5" cy="8.704" r="2.304" fill="#f59e0b"/><path d="M7.34 17.2 v-3.5999999999999996 a2.16 2.16 0 0 1 4.32 0 v3.5999999999999996 z" fill="#f59e0b"/></svg>';
-const BLD='240';const VER='202612162318';
+const BLD='241';const VER='202612170635';
 async function chkVer(){try{const t=await (await fetch(location.pathname+'?chk=1',{cache:'no-cache'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1])){try{sessionStorage.setItem('kosik-keep',JSON.stringify({tab:typeof TAB=='string'?TAB:'kosik',acc:!!document.querySelector('#acc.accon'),y:scrollY}))}catch(_){}location.replace(location.pathname+'?v='+m[1])}}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
@@ -565,7 +565,7 @@ async function add(name,qty,c,s0,tg,ext){tg=tg||[];name=name.trim();if(!name)ret
  if(me)sb.from('shop_history').upsert({user_id:me.id,key:k,name,cat:c,sec:sc,n:h.n,last_at:h.last_at,hide:false}).then(()=>{})}
 async function toggle(id){const x=I.find(i=>i.id==id);if(!x)return;x.done=!x.done;if(SHOP&&x.done)hap();x.done_at=x.done?new Date().toISOString():null;render();
  const{error}=await sb.from('shop_items').update({done:x.done,done_at:x.done_at}).eq('id',id);fail(error)}
-async function del(id){const x=I.find(i=>i.id==id);if(!x)return;I=I.filter(i=>i.id!=id);render();const{error}=await sb.from('shop_items').delete().eq('id',id);fail(error);if(!error)undoT('Smazáno: '+x.name,async()=>{I.push(x);render();const r=await sb.from('shop_items').insert(x);fail(r.error)})}
+async function del(id){const x=I.find(i=>i.id==id);if(!x)return;I=I.filter(i=>i.id!=id);render();const{error}=await sb.from('shop_items').delete().eq('id',id);fail(error);if(!error)undoT('Smazáno: '+x.name,async()=>{x.user_id=me.id;I.push(x);render();const r=await sb.from('shop_items').insert(x);fail(r.error)})}
 function undoT(t,f){toast(t);const d=$('.off');if(!d)return;const b=document.createElement('button');b.className='undo';b.innerHTML='<svg class="cfr" viewBox="0 0 20 20" aria-hidden="true"><circle class="cft" cx="10" cy="10" r="8"/><circle class="cfa" cx="10" cy="10" r="8"/></svg>Vrátit';b.onclick=()=>{d.remove();f()};d.appendChild(b)}
 async function saveList(nm){nm=(nm||'').trim()||CL().name||DN();const c=CL();
  if(taken(nm,c.id)){SVE='Seznam „'+nm+'“ už máš. Zvol jiný název.';render();const e=$('#lnm');if(e){e.value=nm;e.focus();e.select()}return}SVE='';SV=false;if(c.id&&c.name!=nm){c.name=nm;const r=await sb.from('shop_lists').update({name:nm}).eq('id',c.id);if(r.error){if(r.error.code=='23505'){SV=true;SVE='Seznam „'+nm+'“ už máš. Zvol jiný název.'}else toast('Uložení se nepovedlo, zkus to znovu.');render();return}}
