@@ -32,11 +32,6 @@ select cron.schedule('push-remind', '5 * * * *', $job$
     body:=jsonb_build_object('key',(select decrypted_secret from vault.decrypted_secrets where name='push_cron_key')))
 $job$);
 
--- 3b) funkce připomínek čtou tajné klíče z vaultu; na Synology k němu role postgres nemá přístup,
---     proto je vlastní supabase_admin (SECURITY DEFINER, volat je smí dál jen service_role)
-alter function public.push_cfg() owner to supabase_admin;
-alter function public.push_job(text, boolean) owner to supabase_admin;
-
 -- 4) kontrola: počty řádků
 select 'profiles' t, count(*) from public.profiles
 union all select 'shop_lists', count(*) from public.shop_lists
