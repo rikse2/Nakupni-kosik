@@ -11,7 +11,6 @@ HERE=$(cd "$(dirname "$0")/.." && pwd)
 OUT="$HERE/zalohy/prevod-$(date +%Y%m%d-%H%M)"; mkdir -p "$OUT"
 DUMP="docker run --rm -v $OUT:/out postgres:17 pg_dump"
 ADM="docker exec -i supabase-db psql -v ON_ERROR_STOP=1 -U supabase_admin -d postgres"
-PG="docker exec -i supabase-db psql -v ON_ERROR_STOP=1 -U postgres -d postgres"
 
 echo "1/4 Stahuju z cloudu do $OUT ..."
 $DUMP "$SRC" --schema=public --schema-only --no-owner --no-comments -f /out/1-schema.sql
@@ -23,7 +22,8 @@ if [ "$MODE" != "znovu" ]; then
     echo "Tabulky už na NASu existují. Pro nové nahrání dat spusť skript s parametrem: znovu"; exit 1
   fi
   echo "2/4 Zakládám tabulky, pravidla a funkce ..."
-  $PG -1 < "$OUT/1-schema.sql"
+  $ADM -1 < "$OUT/1-schema.sql"
+  $ADM < "$HERE/sql/nas-vlastnik.sql"
 else
   echo "2/4 Mažu stará data na NASu (jen na NASu) ..."
   echo "do \$\$ declare r record; begin for r in select tablename from pg_tables where schemaname='public' loop execute format('truncate table public.%I cascade', r.tablename); end loop; end \$\$; delete from auth.identities; delete from auth.users;" | $ADM -1

@@ -15,6 +15,7 @@ Supabase sám žádný port na NASu nezabírá. Administrace (Studio) jde otevř
 | `functions/*` | edge funkce → `/volume1/docker/supabase/volumes/functions/` |
 | `sql/cloud-tajemstvi.sql` | spustit v cloudu, ukáže klíče pro připomínky (jen čte) |
 | `sql/nas-tajemstvi.sql` | doplnit ty klíče (s hodnotami nikdy do GitHubu!) |
+| `sql/nas-vlastnik.sql` | předá tabulky a funkce roli postgres jako v cloudu |
 | `sql/nas-po-prevodu.sql` | trigger nových účtů, realtime, hodinový cron |
 | `skripty/prevod-dat.sh` | převod dat z cloudu na NAS (cloud jen čte) |
 | `skripty/zaloha-db.sh` | noční záloha databáze |
