@@ -2,6 +2,7 @@
 # Upraví docker-compose.yml Supabase pro NAS, kde běží i jiné aplikace:
 #  - Supabase nebude zabírat žádné porty NASu (8000, 5432, 6543); ven vede jen kosik-web na 8091
 #  - funkcím přidá proměnné GROQ_API_KEY, OPENAI_API_KEY, VAPID_SUBJECT
+#  - opraví ${JWT_JWKS:-{"keys":[]}} na ${JWT_JWKS} (Synology compose)
 #  - v .env nastaví COMPOSE_FILE na absolutní cestu (Container Manager jinak hlásí
 #    "stat /usr/syno/synoman/webapi/docker-compose.yml: no such file")
 # Použití:  sudo sh /volume1/docker/kosik/skripty/upravit-supabase.sh   (lze spustit opakovaně)
@@ -28,6 +29,9 @@ awk -v add=$ADD '
   }
   {print}
 ' "$F" > "$F.novy" && mv "$F.novy" "$F"
+# starší docker compose na Synology neumí výchozí hodnotu se závorkami ${JWT_JWKS:-{"keys":[]}}
+# (storage pak padá na "Unable to parse JWT_JWKS value to JSON"); JWT_JWKS je v .env vyplněné
+sed -i -e 's|\${JWT_JWKS:-{"keys":\[\]}}|${JWT_JWKS}|g' -e 's|\${JWT_JWKS:-\${JWT_SECRET}}|${JWT_JWKS}|g' "$F"
 E=/volume1/docker/supabase/.env
 if [ -f "$E" ]; then
   if grep -q "^COMPOSE_FILE=" "$E"; then sed -i "s|^COMPOSE_FILE=.*|COMPOSE_FILE=$F|" "$E"; else echo "COMPOSE_FILE=$F" >> "$E"; fi
