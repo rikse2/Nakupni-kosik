@@ -14,6 +14,7 @@ ADM="docker exec -i supabase-db psql -v ON_ERROR_STOP=1 -U supabase_admin -d pos
 
 echo "1/4 Stahuju z cloudu do $OUT ..."
 $DUMP "$SRC" --schema=public --schema-only --no-owner --no-comments -f /out/1-schema.sql
+sed -i "/^CREATE SCHEMA public;/d" "$OUT/1-schema.sql"   # schéma public na NASu už existuje
 $DUMP "$SRC" --data-only --table=auth.users --table=auth.identities -f /out/2-auth.sql
 $DUMP "$SRC" --data-only --schema=public -f /out/3-data.sql
 
