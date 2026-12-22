@@ -1,8 +1,9 @@
 #!/bin/sh
-# Stáhne aktuální verzi aplikace z GitHubu do Web Station (Plánovač úloh, každých 10 minut, uživatel root).
+# Stáhne aktuální verzi aplikace z GitHubu do /volume1/docker/kosik/aplikace (Plánovač úloh, každých 10 minut, uživatel root).
 # config.js na NASu (adresa databáze) se nepřepisuje. Složka synology/ se na web nekopíruje.
 set -e
-WEB=/volume1/web/kosik
+WEB=/volume1/docker/kosik/aplikace
+mkdir -p "$WEB"
 TMP=/tmp/kosik-update; rm -rf "$TMP"; mkdir -p "$TMP"
 curl -fsSL https://codeload.github.com/rikse2/nakupni-kosik/tar.gz/refs/heads/main | tar -xz -C "$TMP" --strip-components=1
 [ -f "$TMP/index.html" ] || { echo "Stažení selhalo"; exit 1; }

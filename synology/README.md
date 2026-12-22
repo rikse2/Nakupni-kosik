@@ -19,9 +19,9 @@ Supabase sám žádný port na NASu nezabírá. Administrace (Studio) jde otevř
 | `skripty/prevod-dat.sh` | převod dat z cloudu na NAS (cloud jen čte) |
 | `skripty/zaloha-db.sh` | noční záloha databáze |
 | `skripty/aktualizace-webu.sh` | NAS si stahuje novou verzi aplikace z GitHubu |
-| `config.nas.js` | adresa databáze pro web na NASu → `/volume1/web/kosik/config.js` |
+| `config.nas.js` | adresa databáze pro web na NASu → `/volume1/docker/kosik/aplikace/config.js` |
 
 Složky na NASu:
 - `/volume1/docker/supabase` – Supabase (složka `docker` z repozitáře supabase/supabase)
 - `/volume1/docker/kosik` – tento balíček (skripty, sql, web, zálohy)
-- `/volume1/web/kosik` – samotná aplikace
+- `/volume1/docker/kosik/aplikace` – samotná aplikace (založí ji skript aktualizace-webu.sh)
