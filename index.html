@@ -347,6 +347,7 @@ html[data-fs="s"] #pc #pcq,html[data-fs="s"] #app #sec,html[data-fs="s"] main #p
 <div id="qov" class="hide"></div><nav id="nav" class="hide"><button data-tab="kosik">🛒<span>Košík</span></button><button data-tab="doslo">🏠<span>Došlo doma</span></button><button data-tab="sortiment">🗃️<span>Sortiment</span></button><button data-tab="seznamy">📚<span>Košíky</span></button></nav>
 <script src="vendor/supabase-2.45.4.js"></script>
 <script src="data.js?h=27d49015"></script>
+<script src="config.js"></script>
 <script>
 /* po >60 min nečinnosti (i při zavřené aplikaci) se přihlášení zahodí ještě před startem */
 let IDLEOUT=false;try{const la=+(localStorage.getItem('kosik-la')||0);if(la&&localStorage.getItem('kosik-shop')!='1'&&Date.now()-la>60*60e3&&Object.keys(localStorage).some(k=>k.startsWith('sb-'))){Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k));localStorage.removeItem('kosik-la');IDLEOUT=true}}catch(e){}
@@ -357,7 +358,9 @@ function enq(url,m,o){const h={};new Headers(o&&o.headers||{}).forEach((v,k)=>{i
 async function oFetch(input,o){const url=typeof input=='string'?input:input.url,m=((o&&o.method)||'GET').toUpperCase(),w=url.includes('/rest/v1/')&&m!='GET'&&m!='HEAD';
  if(w&&(QQ().some(x=>!me||x.uid==me.id)||!navigator.onLine))return enq(url,m,o);
  try{return await RF(input,o)}catch(e){if(w)return enq(url,m,o);throw e}}
-const sb=supabase.createClient('https://oqrjunyxrewpksvpfzgs.supabase.co','sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG',{global:{fetch:oFetch}});
+// adresa databáze: config.js (na Synology vlastní), jinak Supabase cloud
+const SBC=window.KOSIK_SB||{url:'https://oqrjunyxrewpksvpfzgs.supabase.co',key:'sb_publishable_eL4aQqE_M9Ug_7Yn3r8DRQ_mQ7PcSSG'};
+const sb=supabase.createClient(SBC.url,SBC.key,{global:{fetch:oFetch}});
 let QF=null;function flushQ(){return QF||(QF=(async()=>{let n=0;try{while(navigator.onLine&&me){const q=QQ(),qi=q.findIndex(x=>x.uid==me.id);if(qi<0)break;const it=q[qi];const{data}=await sb.auth.getSession();const tk=data&&data.session&&data.session.access_token;if(!tk)break;
   let r;try{r=await RF(it.u,{method:it.m,headers:Object.assign({},it.h,{authorization:'Bearer '+tk}),body:it.b})}catch(e){break}
   if(r.status==401){try{await sb.auth.refreshSession()}catch(e){}break}
