@@ -9,6 +9,9 @@ set -e
 F=/volume1/docker/supabase/docker-compose.yml
 [ -f "$F" ] || { echo "Nenalezen $F"; exit 1; }
 cp "$F" "$F.puvodni-$(date +%Y%m%d-%H%M%S)"
+# Synology chybějící složky pro bind mount nevytváří
+S=/volume1/docker/supabase/volumes
+mkdir -p "$S/db/data" "$S/storage" "$S/snippets" "$S/functions" /volume1/docker/kosik/aplikace /volume1/docker/kosik/zalohy
 ADD=1; grep -q "VAPID_SUBJECT" "$F" && ADD=0
 awk -v add=$ADD '
   /^    ports:[ \t]*$/ {skip=1; next}
