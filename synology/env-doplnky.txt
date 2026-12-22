@@ -3,8 +3,8 @@
 
 SITE_URL=https://kosik.rikse.cz
 ADDITIONAL_REDIRECT_URLS=https://kosik.rikse.cz/**
-SUPABASE_PUBLIC_URL=https://kosik-api.rikse.cz
-API_EXTERNAL_URL=https://kosik-api.rikse.cz/auth/v1
+SUPABASE_PUBLIC_URL=https://kosik.rikse.cz
+API_EXTERNAL_URL=https://kosik.rikse.cz/auth/v1
 
 # účty zakládá jen správce v aplikaci, registrace zvenku vypnutá
 DISABLE_SIGNUP=true
@@ -20,14 +20,13 @@ SMTP_USER=
 SMTP_PASS=
 SMTP_SENDER_NAME=Nákupní košík
 
-# pro diktování (stt) a push; hodnoty ručně do docker-compose.yml, viz níže
+# pro diktování (stt) a push
 GROQ_API_KEY=
 OPENAI_API_KEY=
 VAPID_SUBJECT=https://kosik.rikse.cz/
 
 # ---------------------------------------------------------------
-# Do docker-compose.yml, služba "functions", sekce "environment:" přidej tři řádky:
-#      GROQ_API_KEY: ${GROQ_API_KEY:-}
-#      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-#      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
-# (hodnotu GROQ/OpenAI klíče najdeš u svého účtu u Groq/OpenAI, cloud Supabase ji nezobrazí)
+# docker-compose.yml neupravuj ručně: skript skripty/upravit-supabase.sh z něj odebere porty
+# (Supabase pak nezabírá na NASu žádný port, ven vede jen kosik-web na 8091)
+# a funkcím přidá GROQ_API_KEY, OPENAI_API_KEY a VAPID_SUBJECT.
+# Hodnotu GROQ/OpenAI klíče najdeš u svého účtu u Groq/OpenAI, cloud Supabase ji nezobrazí.

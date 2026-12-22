@@ -5,6 +5,7 @@ self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!=C)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET')return;const u=new URL(r.url);
  if(u.hostname.endsWith('supabase.co'))return;
+ if(/^\/(rest|auth|realtime|functions|storage|graphql)\/v1\//.test(u.pathname))return; // databáze na stejné adrese (Synology): nikdy z cache
  if(u.origin==location.origin){ // síť napřed, bez signálu uložená verze
   e.respondWith((async()=>{try{const n=await fetch(r);if(n.ok&&(r.mode=='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('.html'))){const c=await caches.open(C);c.put(new Request(u.origin+u.pathname),n.clone())}else if(n.ok){const c=await caches.open(C);c.put(r,n.clone())}return n}catch(x){const c=await caches.open(C);return (await c.match(new Request(u.origin+u.pathname)))||(await c.match(r,{ignoreSearch:true}))||(await c.match('./'))||Response.error()}})());return}
  if(/cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com/.test(u.hostname)){ // knihovny a písmo: z cache, na pozadí obnovit
