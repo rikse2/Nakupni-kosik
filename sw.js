@@ -1,7 +1,7 @@
 // Nákupní košík – offline: aplikace se načte i bez signálu (data řeší index.html)
 // jméno cache podle verze aplikace (sw.js?v=VER): po aktualizaci se stará cache smaže
 const C='kosik-'+(new URL(self.location.href).searchParams.get('v')||'v1');
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(['./','./manifest.json','./icon-192.png','./apple-touch-icon.png','./vendor/supabase-2.45.4.js','./data.js','./config.js','https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap'].map(u=>c.add(u).catch(()=>{})))))});
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(['./','./manifest.json','./icon-192.png','./apple-touch-icon.png','./vendor/supabase-2.45.4.js','./data.js','./config.js','./vendor/pisma/figtree-latin.woff2','./vendor/pisma/figtree-latin-ext.woff2'].map(u=>c.add(u).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!=C)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET')return;const u=new URL(r.url);
  if(u.hostname.endsWith('supabase.co'))return;
