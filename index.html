@@ -431,7 +431,7 @@ body.shopping .off{bottom:calc(92px + env(safe-area-inset-bottom))!important}
 </main>
 <div id="qov" class="hide"></div><nav id="nav" class="hide"><button data-tab="kosik">🛒<span>Košík</span></button><button data-tab="doslo">🏠<span>Došlo doma</span></button><button data-tab="sortiment">🗃️<span>Sortiment</span></button><button data-tab="seznamy">📚<span>Košíky</span></button><button type="button" id="navka" data-tab="karty" class="hide">💳<span>Karty</span></button></nav>
 <script src="vendor/supabase-2.45.4.js"></script>
-<script src="data.js?h=72b023c5"></script>
+<script src="data.js?h=29d7e092"></script>
 <script src="config.js"></script>
 <script>
 /* „Neodhlašovat“ (přihlášení i Účet, platí pro tohle zařízení): bez odhlašování po nečinnosti */
@@ -1187,10 +1187,13 @@ const KAF={EAN13:'EAN-13',EAN8:'EAN-8',UPCA:'UPC-A',UPCE:'UPC-E',Code128:'Code 1
 const KA2D=f=>/^(QRCode|PDF417|Aztec|DataMatrix)$/.test(f);
 const KASH=[['Albert','#0a63b0'],['Billa','#c8102e'],['Globus','#e06a00'],['Kaufland','#d0021b'],['Lidl','#0050aa'],['Penny','#b5121b'],['Tesco','#00539f'],['dm','#3b2a86'],['Rossmann','#c3002d'],['Teta','#c2187a']];
 const KAPAL=['#2f7a3e','#7a3e9d','#00796b','#a14a00','#37597f','#8c2f5b'];
-const kaBr=n=>{const f=fold(n).split(/[^a-z0-9]+/);return KASH.find(x=>f.includes(fold(x[0])))};
+/* další obchody, u kterých se logo doplní podle názvu (ve výběru po načtení se nenabízejí): název, případně jiné zápisy */
+const KAX=['Bambule','Bandi','Hudy','Lindex','Oliver','Decathlon','Pepco','Deichmann','DrMax,Dr Max','Alza','Sephora','Orlen,Benzina','Obi','H&M,HM','Ikea','Shell','Müller','Zara','KiK'].map(x=>{const a=x.split(',');return [a[0],'',a]});
+const kaKey=n=>' '+fold(n).replace(/[^a-z0-9]+/g,' ').trim()+' ';
+const kaBr=n=>{const f=kaKey(n);return [...KASH,...KAX].find(x=>(x[2]||[x[0]]).some(a=>f.includes(kaKey(a))))};
 /* logo se doplní samo podle názvu; neznámý obchod má barevnou kartu s názvem */
 const kaLogo=n=>{const k=kaBr(n);return k&&KALO[k[0]]?`<img src="${KALO[k[0]]}" alt="${esc(n)}">`:''};
-const kaCol=n=>{const f=fold(n),k=kaBr(n);if(k)return k[1];let h=0;for(const c of f)h=(h*31+c.charCodeAt(0))>>>0;return KAPAL[h%KAPAL.length]};
+const kaCol=n=>{const f=fold(n),k=kaBr(n);if(k&&k[1])return k[1];let h=0;for(const c of f)h=(h*31+c.charCodeAt(0))>>>0;return KAPAL[h%KAPAL.length]};
 const kaKeep=()=>{try{localStorage.setItem('kosik-karty',JSON.stringify({uid:me.id,A:KA}))}catch(_){}};
 const kaClean=A=>(Array.isArray(A)?A:[]).filter(c=>c&&/^[0-9a-f-]{36}$/i.test(c.id)&&KAF[c.fmt]&&c.code).sort((a,b)=>String(a.name).localeCompare(String(b.name),'cs'));
 async function kaLoad(){if(!me)return;const u=me.id;if(KAU!=u){KAU=u;KA=[];KAOK=false;try{const c=JSON.parse(localStorage.getItem('kosik-karty')||'null');if(c&&c.uid==u){KA=kaClean(c.A);KAOK=true}}catch(_){}kaNav()}
