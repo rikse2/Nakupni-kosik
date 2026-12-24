@@ -10,17 +10,17 @@
 <meta name="apple-mobile-web-app-title" content="Košík">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;var f=localStorage.getItem("kosik-fs")||"m";document.documentElement.dataset.fs=f;var cl=localStorage.getItem("kosik-col");if(cl)document.documentElement.dataset.col=cl;var st=localStorage.getItem("kosik-sat");if(st)document.documentElement.dataset.sat=st}catch(e){}</script>
-<link rel="preload" href="vendor/pisma/nunito-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/pisma/nunito-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/pisma/quicksand-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="vendor/pisma/quicksand-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* písmo Nunito (OFL) uložené v aplikaci. Velikosti textu jen celé px (11, 12, 13, 14, 15, 16, 18, 20, 22…), tučnost 400/500/600 */
-@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(vendor/pisma/nunito-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2113}
-@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(vendor/pisma/nunito-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* písmo Quicksand (OFL) uložené v aplikaci. Velikosti textu jen celé px (11, 12, 13, 14, 15, 16, 18, 20, 22…), tučnost 400/500/600 */
+@font-face{font-family:Quicksand;font-weight:300 700;font-display:swap;src:url(vendor/pisma/quicksand-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2113}
+@font-face{font-family:Quicksand;font-weight:300 700;font-display:swap;src:url(vendor/pisma/quicksand-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--bg:oklch(0.975 0.008 95);--card:#fff;--tx:oklch(0.22 0.03 150);--mut:oklch(0.46 0.025 150);--pri:oklch(0.5 0.12 148);--ok:oklch(0.47 0.13 150);--okb:oklch(0.95 0.05 150);--bad:oklch(0.5 0.2 27);--badb:oklch(0.95 0.035 27);--bd:oklch(0.89 0.012 95);--inp:oklch(0.82 0.015 95);--food:oklch(0.55 0.14 145);--foodb:oklch(0.95 0.045 145);--drog:oklch(0.55 0.14 250);--drogb:oklch(0.945 0.03 250);--oth:oklch(0.65 0.14 70);--othb:oklch(0.955 0.05 85);--sh:0 1px 2px oklch(0.3 0.03 150/6%),0 8px 24px -12px oklch(0.3 0.03 150/18%)}
 :root{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark;--bg:oklch(0.15 0.03 160);--card:oklch(0.22 0.03 160);--tx:oklch(0.97 0.005 150);--mut:oklch(0.72 0.03 150);--pri:oklch(0.52 0.11 148);--okb:oklch(0.28 0.06 150);--bad:oklch(0.74 0.17 25);--badb:oklch(0.28 0.07 25);--bd:oklch(1 0 0/12%);--inp:oklch(1 0 0/20%);--foodb:oklch(0.28 0.06 145);--drogb:oklch(0.28 0.05 250);--othb:oklch(0.3 0.05 80);--sh:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:oklch(0.15 0.03 160);--card:oklch(0.22 0.03 160);--tx:oklch(0.97 0.005 150);--mut:oklch(0.72 0.03 150);--pri:oklch(0.52 0.11 148);--okb:oklch(0.28 0.06 150);--bad:oklch(0.74 0.17 25);--badb:oklch(0.28 0.07 25);--bd:oklch(1 0 0/12%);--inp:oklch(1 0 0/20%);--foodb:oklch(0.28 0.06 145);--drogb:oklch(0.28 0.05 250);--othb:oklch(0.3 0.05 80);--sh:none}}
 b,strong,h1,h2,h3,th{font-weight:600}body,button,input,select,textarea{letter-spacing:-.01em}
-body{margin:0;background:var(--bg);color:var(--tx);font:18px/1.4 Nunito,system-ui,sans-serif;padding-bottom:40px;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--tx);font:18px/1.4 Quicksand,system-ui,sans-serif;padding-bottom:40px;-webkit-font-smoothing:antialiased}
 header{position:sticky;top:0;z-index:30;box-shadow:0 2px 10px oklch(0.2 0.03 150/18%);background:var(--pri);color:#fff;padding:12px 16px;font-size:18px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:max(12px,env(safe-area-inset-top))}
 header button{min-width:44px;background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:15px;font-weight:600}
 main{padding:12px 16px;max-width:640px;margin:0 auto}
@@ -467,7 +467,7 @@ function svUpd(){const off=!navigator.onLine||(me&&QQ().some(x=>x.uid==me.id));d
 addEventListener('online',()=>{offUI();svUpd();Promise.resolve(flushQ()).then(svUpd)});addEventListener('offline',()=>{offUI();svUpd()});setInterval(()=>{if(QQ().length)flushQ()},30000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v='+VER).catch(()=>{}));
 const FAMSVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19 20" aria-hidden="true"><circle cx="3.3" cy="4.4" r="3.2" fill="#3b82f6"/><path d="M0.2999999999999998 16.200000000000003 v-5.0 a3.0 3.0 0 0 1 6 0 v5.0 z" fill="#3b82f6"/><circle cx="15.7" cy="4.4" r="3.2" fill="#e11d74"/><path d="M12.7 16.200000000000003 v-5.0 a3.0 3.0 0 0 1 6 0 v5.0 z" fill="#e11d74"/><circle cx="9.5" cy="8.704" r="2.304" fill="#f59e0b"/><path d="M7.34 17.2 v-3.5999999999999996 a2.16 2.16 0 0 1 4.32 0 v3.5999999999999996 z" fill="#f59e0b"/></svg>';
-const BLD='254';const VER='202612241155';
+const BLD='255';const VER='202612241214';
 async function chkVer(){try{await null;if(SHOP||$('#kaov'))return;const t=await (await fetch(location.pathname+'?chk=1',{cache:'no-cache'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!=VER&&!location.search.includes('v='+m[1])){try{sessionStorage.setItem('kosik-keep',JSON.stringify({tab:typeof TAB=='string'?TAB:'kosik',acc:!!document.querySelector('#acc.accon'),y:scrollY}))}catch(_){}location.replace(location.pathname+'?v='+m[1])}}catch(e){}}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});
 const $=s=>document.querySelector(s);
