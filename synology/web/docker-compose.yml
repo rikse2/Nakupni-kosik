@@ -2,7 +2,7 @@
 # Spouštět až po projektu Supabase (potřebuje jeho síť supabase_default).
 services:
   kosik-web:
-    image: nginx:1.27-alpine
+    image: nginx:stable-alpine
     container_name: kosik-web
     restart: unless-stopped
     ports:

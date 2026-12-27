@@ -35,6 +35,7 @@ echo "3/4 Nahrávám účty a data ..."
 
 echo "4/4 Trigger, realtime, cron, tajné klíče ..."
 $ADM < "$HERE/sql/nas-po-prevodu.sql"
+$ADM < "$HERE/sql/zabezpeceni.sql"
 if grep -q "'VLOZ_" "$HERE/sql/nas-tajemstvi.sql"; then
   echo "POZOR: sql/nas-tajemstvi.sql ještě nemá vyplněné hodnoty, připomínky zatím nepůjdou."
 else

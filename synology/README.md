@@ -16,6 +16,8 @@ Supabase sám žádný port na NASu nezabírá. Administrace (Studio) jde otevř
 | `sql/cloud-tajemstvi.sql` | spustit v cloudu, ukáže klíče pro připomínky (jen čte) |
 | `sql/nas-tajemstvi.sql` | doplnit ty klíče (s hodnotami nikdy do GitHubu!) |
 | `sql/nas-vlastnik.sql` | předá tabulky a funkce roli postgres jako v cloudu |
+| `sql/zabezpeceni.sql` | práva v databázi jen pro přihlášené, po každém převodu dat pustit znovu |
+| `skripty/zabezpeceni-nas.sh` | jedním příkazem: záloha, `zabezpeceni.sql`, nový `nginx.conf`, skripty (při chybě vrátí web zpět) |
 | `sql/nas-po-prevodu.sql` | trigger nových účtů, realtime, hodinový cron |
 | `skripty/prevod-dat.sh` | převod dat z cloudu na NAS (cloud jen čte) |
 | `skripty/zaloha-db.sh` | noční záloha databáze |

@@ -67,7 +67,8 @@ Deno.serve(async (req) => {
         }
         const pr: Record<string, unknown> = { role };
         if (b.family_id) pr.family_id = String(b.family_id);
-        await admin.from("profiles").update(pr).eq("id", data.user.id);
+        const { error: pe } = await admin.from("profiles").update(pr).eq("id", data.user.id);
+        if (pe) return json({ error: "Účet je založený, ale nepodařilo se nastavit roli nebo rodinu. Doplň je přes Upravit." }, 500);
         return json({ ok: true, id: data.user.id });
       }
       case "update": {
