@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
         const { data: profs } = await admin.from("profiles").select("*");
         const users = data.users.map((u) => {
           const p = profs?.find((x) => x.id === u.id);
-          return { id: u.id, email: u.email, full_name: p?.full_name ?? "", role: p?.role ?? "user", share_admin: !!p?.share_admin, share_all: !!p?.share_all, cat_edit: !!p?.cat_edit, family_id: p?.family_id ?? null, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at };
+          return { id: u.id, email: u.email, full_name: p?.full_name ?? "", role: p?.role ?? "user", share_admin: !!p?.share_admin, cat_edit: !!p?.cat_edit, family_id: p?.family_id ?? null, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at };
         }).sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
         return json({ users });
       }
@@ -92,7 +92,6 @@ Deno.serve(async (req) => {
           pr.role = role;
         }
         if (b.share_admin !== undefined) pr.share_admin = !!b.share_admin;
-        if (b.share_all !== undefined) pr.share_all = !!b.share_all;
         if (b.cat_edit !== undefined) pr.cat_edit = !!b.cat_edit;
         if (b.family_id !== undefined) pr.family_id = b.family_id ? String(b.family_id) : null;
         if (Object.keys(au).length) {

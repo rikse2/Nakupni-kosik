@@ -72,6 +72,10 @@ do $$ begin
   end if;
 end $$;
 
+-- 7) volba „Sdílet se všemi uživateli“ zrušená: k cizím datům jen vlastní rodina, správce jen u účtů, které s ním sdílejí
+create or replace function public.can_access(owner uuid) returns boolean language sql stable security definer set search_path to 'public' as $f$
+ select owner = auth.uid() or public.in_family(owner) or exists(select 1 from public.profiles o where o.id=owner and o.share_admin and public.is_admin()) $f$;
+
 commit;
 notify pgrst, 'reload schema';
 
