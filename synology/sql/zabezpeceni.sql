@@ -64,6 +64,14 @@ begin
   end loop;
 end $$;
 
+-- 6) pořadí oddělení v obchodě smí měnit celá rodina (dřív se úprava obchodu od jiného člena neuložila)
+do $$ begin
+  if exists (select 1 from pg_policies where schemaname='public' and tablename='shop_stores' and policyname='stores own update') then
+    alter policy "stores own insert" on public.shop_stores with check (public.in_family(user_id));
+    alter policy "stores own update" on public.shop_stores with check (public.in_family(user_id));
+  end if;
+end $$;
+
 commit;
 notify pgrst, 'reload schema';
 
